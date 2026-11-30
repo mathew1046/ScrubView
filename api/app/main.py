@@ -1,6 +1,6 @@
 import os
 from collections.abc import Callable
-from contextlib import asynccontextmanager
+from contextlib import ExitStack, asynccontextmanager
 from functools import cache
 from pathlib import Path
 from typing import Annotated, TypeVar
@@ -47,7 +47,10 @@ def create_app(
     root = case_root or Path(os.environ.get("SCRUBVIEW_CASES_DIR") or DEFAULT_CASE_ROOT)
     directories = {slug: root / slug for slug in CASE_IDS}
     database = engine if engine is not None else create_db_engine()
-    parser = parse if parse is not None else build_parser()
+    resources = ExitStack()
+    if engine is None:
+        resources.callback(database.dispose)
+    parser = parse if parse is not None else build_parser(resources)
     secure_cookie = os.environ.get("SCRUBVIEW_COOKIE_SECURE", "false").lower() in {"1", "true", "yes", "on"}
 
     def read_sessions(directory: Path) -> Sessions:
@@ -86,11 +89,8 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        try:
+        with resources:
             yield
-        finally:
-            if engine is None:
-                database.dispose()
 
     app = FastAPI(title="ScrubView API", version="0.2.0", lifespan=lifespan,
                   responses={400: {"description": f"Unknown or ambiguous {CASE_HEADER}."}})

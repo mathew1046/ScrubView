@@ -59,9 +59,10 @@ services:
       SCRUBVIEW_DATABASE_URL:
       SCRUBVIEW_CASES_DIR: /srv/cases
       SCRUBVIEW_COOKIE_SECURE: ${SCRUBVIEW_COOKIE_SECURE:-false}
-      SCRUBVIEW_MODEL_ENABLED: ${SCRUBVIEW_MODEL_ENABLED:-false}
-      SCRUBVIEW_MODEL:
+      # Pass through optional settings; the API chooses its defaults when unset.
       OPENAI_API_KEY:
+      SCRUBVIEW_MODEL:
+      SCRUBVIEW_MODEL_ENABLED:
     volumes:
       - *cases-mount
       - db_credentials:/run/scrubview-db:ro

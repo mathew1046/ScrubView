@@ -23,6 +23,18 @@ Wispr Flow can dictate into the field; typing exercises the same commands. Enter
 
 Image: ScrubView reconstruction of **KiTS-00004**, Heller et al., *Data from C4KC-KiTS*, The Cancer Imaging Archive (CC BY 3.0). https://doi.org/10.7937/TCIA.2019.IX49E8NX
 
+### Use OpenAI for submitted commands
+
+If `OPENAI_API_KEY` is already exported in the shell that runs Compose, the live API uses it automatically. Otherwise, to enable OpenAI, set just `OPENAI_API_KEY` in the gitignored `.env` at the repository root. To apply a change to a running stack, recreate the API:
+
+```sh
+docker compose up -d --no-deps --force-recreate api
+```
+
+In the kidney console at http://localhost:8080/ try **Whereabouts on this scan is the renal mass?** With a key, OpenAI interprets submitted text first. Without a key, or if a request fails due to a connection error, timeout or rate limit, the local parser handles standard forms such as **Show the renal mass** or just **renal mass**. A refusal, clarification, malformed reply or proposal the API cannot verify against the command and case leaves the view and report unchanged.
+
+The default model is `gpt-6-luna`; set `SCRUBVIEW_MODEL` to choose another model your account can use with Structured Outputs. Set `SCRUBVIEW_MODEL_ENABLED=false` to keep commands local even with a key. See `docs/deployment.md` for what the API sends.
+
 ### Other teaching cases
 
 The normal URL always opens the kidney case. For a different demonstration, open a direct URL; no case selector appears in the console. Each case has its own report.
@@ -42,7 +54,7 @@ npm ci
 npm run dev
 ```
 
-Mock mode runs in the browser and keeps references across refreshes in the same tab. To use a running API on port 8000, start Vite with `VITE_API_MODE=live npm run dev`. For a live production bundle, set `VITE_API_MODE=live` at build time. See `web/README.md` for controls, asset regeneration and browser tests.
+Mock mode uses the deterministic browser parser and keeps references across refreshes in the same tab. To use a running API on port 8000, start Vite with `VITE_API_MODE=live npm run dev`. For a live production bundle, set `VITE_API_MODE=live` at build time. See `web/README.md` for controls, asset regeneration and browser tests.
 
 ## API development
 
@@ -60,7 +72,7 @@ API docs: http://127.0.0.1:8000/docs
 
 The API loads manifests from `web/public/cases/`; `SCRUBVIEW_CASES_DIR` overrides that root. The independent three-plane test case lives in `api/tests/fixtures/demo-001/`.
 
-The parser handles named targets, slice offsets, orbits, window presets, report capture and numbered restore locally. To opt into the server-side Responses API for other phrasing, configure `SCRUBVIEW_MODEL_ENABLED`, `SCRUBVIEW_MODEL` and `OPENAI_API_KEY` as described in `docs/deployment.md`.
+For a standalone API, export `OPENAI_API_KEY` before starting Uvicorn to use OpenAI for submitted commands. The keyless parser supports named targets, slice offsets, orbits, window presets, report capture and numbered restore.
 
 ### Verify persistence and concurrency
 

@@ -27,22 +27,33 @@ On a fresh install, the database container generates a random 256-bit password b
 
 ## Configuration
 
-For optional settings, copy `.env.example` to `.env`, uncomment the overrides you need and run `docker compose up --build --wait`. Use `docker compose config --quiet` to validate; the non-quiet version prints any secrets set via the environment.
+Compose reads exported variables or the gitignored `.env` at the repository root. `.env.example` lists optional settings. Use `docker compose config --quiet` to validate; the non-quiet version can print secrets.
 
 | Variable | Value / use |
 | --- | --- |
 | `POSTGRES_PASSWORD` | Optional initial seed, primarily for upgrades as above. Role and database are both `scrubview`. |
 | `SCRUBVIEW_DATABASE_URL` | Leave unset to use the bundled PostgreSQL 17 database via libpq. The API reads its `PGPASSWORD` from `PGPASSWORD_FILE` at startup. For an external database, use a SQLAlchemy psycopg URL; percent-encode special characters in URL credentials. Migrations and workers use the same settings. Compose still starts `db`. |
 | `SCRUBVIEW_CASES_DIR` | Host **parent directory** containing `kidney/`, `liver/`, `chest/` and `demo-001/`, each with its own `manifest.json` and assets. Defaults to `./web/public/cases`. Caddy and FastAPI both mount it read-only at `/srv/cases`; the API sees `SCRUBVIEW_CASES_DIR=/srv/cases`. The singular `SCRUBVIEW_CASE_DIR` is for standalone legacy API fixtures only. |
-| `SCRUBVIEW_MODEL_ENABLED` | `false` by default; deterministic commands need no model credentials. Set to `true` to enable the optional parser fallback. |
-| `OPENAI_API_KEY`, `SCRUBVIEW_MODEL` | For the fallback, set the server's key and an available model ID supporting Responses API Structured Outputs (for example, `gpt-4.1-mini` if enabled for your account). Keep both on the API service; do not put keys or database URLs in `VITE_*` variables. |
+| `OPENAI_API_KEY` | This key alone enables OpenAI as the first interpreter for submitted text on the live API. Without a key, the API uses the deterministic parser. |
+| `SCRUBVIEW_MODEL` | Defaults to `gpt-6-luna`. The API sets `reasoning.effort=none` only for this default model. To override it, choose a model available to your account that supports Responses API Structured Outputs. |
+| `SCRUBVIEW_MODEL_ENABLED` | Unset or `auto` uses OpenAI when a key is present. `false` forces local parsing even with a key. `true` without a key still uses the local parser. |
 | `SCRUBVIEW_COOKIE_SECURE` | `false` for local HTTP, `true` for public HTTPS. FastAPI issues an HTTP-only session cookie scoped to `/api`. |
 | `CADDY_SITE_ADDRESS` | `:80` for local HTTP. A public DNS hostname enables automatic HTTPS (below). |
 | `SCRUBVIEW_HTTP_BIND`, `SCRUBVIEW_HTTPS_BIND` | Host IP and port, default `0.0.0.0:8080` and `127.0.0.1:8443`. For local-only HTTP, set `SCRUBVIEW_HTTP_BIND=127.0.0.1:8080`. The default Caddy site uses HTTP only. |
 
-Only the site address is passed to the web container. The root `.env` stays outside both Docker build contexts.
+Only the site address is passed to the web container. The root `.env` stays outside both Docker build contexts. Keep credentials out of version control and `VITE_*` variables.
 
 Read slice and mesh URLs from the selected manifest. The manifest is revalidated on each load; files under `assets/<sha256-of-file>/` are immutable and can be cached for a year. After replacing a published case in the mounted directory, run `docker compose restart api` to reload its manifest. If the asset revision changed, start a new session; earlier references belong to the old revision.
+
+### OpenAI command interpretation
+
+The default model handles focused classification of commands. Model reference: https://developers.openai.com/api/docs/models/gpt-6-luna
+
+On a running stack, apply changes to the key, model or enable flag with `docker compose up -d --no-deps --force-recreate api`. A plain `docker compose restart api` reuses the old container environment.
+
+The API calls OpenAI with `store: false`. It sends the command portion of the submitted text and a bounded list of landmark and window names, IDs and aliases for the active case. Text after **with the note** stays in ScrubView, as do the scan images and camera state.
+
+With a key, try **Whereabouts on this scan is the renal mass?** in the kidney case. If the connection fails, times out or returns HTTP 429, the API tries the deterministic parser; a standard command such as **Show the renal mass** can still succeed. A rejected key or unavailable model ID returns a settings message; correct the settings or set `SCRUBVIEW_MODEL_ENABLED=false` for local operation. If OpenAI refuses, asks for clarification, returns a malformed reply or proposes an operation the API cannot verify against the command and case, the view and report stay unchanged.
 
 ## Verify and restart
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { PHANTOM, caseHeaders, caseJson, caseUrl } from "./case-client.mjs";
 
-// Fallback-eligible utterances on the shipped axial phantom. Even the missing
+// Model-first replay of paraphrases on the shipped axial phantom. Even the missing
 // reference is a grounded OPEN_REFERENCE proposal; only the reducer rejects it.
 const note = "Alpha, reviewed: keep this angle!";
 const cases = [
