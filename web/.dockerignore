@@ -1,0 +1,8 @@
+node_modules/
+dist/
+docs/
+tests/
+public/cases/
+.env*
+.npmrc
+*.log

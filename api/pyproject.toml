@@ -1,11 +1,15 @@
 [project]
 name = "scrubview-api"
-version = "0.1.0"
-description = "Starter API for ScrubView's synthetic imaging console"
+version = "0.2.0"
+description = "Persistent imaging references for the ScrubView simulation console"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.15,<2",
     "fastapi>=0.115,<1",
+    "openai>=2,<3",
+    "psycopg[binary]>=3.2,<4",
     "pydantic>=2.10,<3",
+    "sqlalchemy>=2.0.38,<3",
     "uvicorn>=0.34,<1",
 ]
 

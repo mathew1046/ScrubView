@@ -1,0 +1,28 @@
+{$CADDY_SITE_ADDRESS::80} {
+	root * /srv
+	encode zstd gzip
+	header {
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+		X-Content-Type-Options nosniff
+	}
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	@files path /assets /assets/* /cases /cases/*
+	handle @files {
+		header /cases/*/manifest.json Cache-Control no-cache
+		@dicom path *.dcm
+		header @dicom Content-Type application/dicom
+		file_server
+	}
+
+	handle {
+		try_files {path} /index.html
+		header Cache-Control no-cache
+		file_server
+	}
+}

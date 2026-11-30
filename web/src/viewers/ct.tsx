@@ -1,51 +1,55 @@
-import type { CSSProperties } from "react";
-import { demoCase, sliceIds } from "../fixture";
-import type { CaseView } from "../types";
+import { useState, type Ref } from "react";
+import { Icon } from "../Icon";
+import type { Session } from "../types";
+import { useViewer, type PanelProps } from "./useViewer";
+import type { createStack } from "./ctStack";
 
-interface CtPanelProps {
-  view: CaseView;
-  disabled: boolean;
-  onSlice: (id: string) => void;
-}
+const openStack: typeof createStack = async (...args) => (await import("./ctStack")).createStack(...args);
 
-export function CtPanel({ view, disabled, onSlice }: CtPanelProps) {
-  const index = sliceIds.indexOf(view.sop_instance_uid);
-  const slice = demoCase.slices[index];
-  const marker = view.marker?.lps_mm;
-  const position = slice?.image_position_lps_mm;
-  const [rowSpacing, columnSpacing] = demoCase.pixel_spacing_mm;
-  const isOnSlice = Boolean(marker && position && Math.abs(marker[2] - position[2]) < 0.01);
-  const coordinates: CSSProperties | undefined = marker && position && isOnSlice ? {
-    left: `${100 * (marker[0] - position[0]) / columnSpacing / demoCase.columns}%`,
-    top: `${100 * (marker[1] - position[1]) / rowSpacing / demoCase.rows}%`,
-  } : undefined;
-
+export function CtPanel(props: PanelProps & { frameRef: Ref<HTMLDivElement> }) {
+  const [painted, setPainted] = useState<Session>();
+  const { element, marker } = useViewer({ ...props, onReady(session) {
+    setPainted(session);
+    props.onReady(session);
+  } }, openStack);
+  const { imaging, onAction } = props;
+  const view = painted === props.session ? painted.view : undefined;
+  const interactive = props.interactive && !!view;
+  const index = view ? imaging.sliceIds.indexOf(view.sop_instance_uid) : -1;
+  const preset = view && imaging.windowPreset(view.ct_voi);
+  function step(delta: number) {
+    onAction({ type: "SET_SLICE", sop_instance_uid: imaging.sliceIds[index + delta] });
+  }
   return (
     <section className="viewer" aria-labelledby="ct-title">
       <div className="viewer-top">
-        <h2 id="ct-title">CT slices</h2>
-        <span className="viewport-state">Mock preview</span>
+        <h2 id="ct-title"><Icon name="stack" />CT slices</h2>
+        <span className="viewport-state">Axial · DICOM</span>
       </div>
-      <div className="viewport ct-viewport" aria-hidden="true">
-        <span className="cross-axis cross-axis-vertical" />
-        <span className="cross-axis cross-axis-horizontal" />
-        <div className="phantom" style={{ transform: `scale(${1 - Math.max(0, index) * 0.045})` }}>
-          <div className="phantom-inner" />
-          {coordinates && <span className="marker ct-marker" style={coordinates} />}
-        </div>
+      <div className="viewport ct-viewport" ref={props.frameRef}>
+        <div ref={element} className="render-surface" aria-label="Axial CT image" />
+        <span className="orientation left" aria-hidden="true">R</span>
+        <span className="orientation right" aria-hidden="true">L</span>
+        <span className="orientation top" aria-hidden="true">A</span>
+        <span className="orientation bottom" aria-hidden="true">P</span>
+        <span ref={marker} hidden className="reticle ct-marker" aria-label="CT selection" />
       </div>
       <div className="viewer-bottom">
-        <span>Slice {index >= 0 ? index + 1 : "—"} / {sliceIds.length}</span>
+        <span>Slice {view ? index + 1 : "—"} / {imaging.slices.length}</span>
         <div className="slice-actions">
-          <button type="button" disabled={disabled || index < 1} onClick={() => onSlice(sliceIds[index - 1])}>Previous</button>
-          <button
-            type="button"
-            disabled={disabled || index < 0 || index === sliceIds.length - 1}
-            onClick={() => onSlice(sliceIds[index + 1])}
-          >
-            Next
-          </button>
+          <button type="button" disabled={!interactive || index < 1} onClick={() => step(-1)}>Previous</button>
+          <button type="button" disabled={!interactive || index + 1 >= imaging.slices.length} onClick={() => step(1)}>Next</button>
         </div>
+      </div>
+      <div className="viewer-bottom viewer-controls">
+        <label>Window
+          <select aria-label="CT window" value={preset?.id ?? ""} disabled={!interactive}
+            onChange={(event) => onAction({ type: "SET_WINDOW", preset_id: event.target.value })}>
+            {!preset && <option value="">{view ? "Custom" : "—"}</option>}
+            {imaging.manifest.window_presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.label}</option>)}
+          </select>
+        </label>
+        <span>{view ? `${view.ct_voi.lower} to ${view.ct_voi.upper} HU` : "Window not confirmed"}</span>
       </div>
     </section>
   );

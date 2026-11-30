@@ -3,7 +3,11 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
-Point = tuple[FiniteFloat, FiniteFloat, FiniteFloat]
+# A browser supplies JSON numbers; reject coercions and values that would
+# overflow the scene transform or Three.js's float32 geometry buffers.
+Coordinate = Annotated[FiniteFloat, Field(strict=True, ge=-1e12, le=1e12)]
+Point = tuple[Coordinate, Coordinate, Coordinate]
+Identifier = Annotated[str, Field(min_length=1, max_length=256, pattern=r"^[^\x00]+$")]
 
 
 class ImmutableModel(BaseModel):
@@ -70,14 +74,16 @@ class Camera(ImmutableModel):
     position: Point
     target: Point
     up: Point
-    fov_deg: FiniteFloat = Field(gt=0, lt=180)
-    zoom: FiniteFloat = Field(gt=0)
-    visible_mesh_ids: tuple[str, ...]
+    fov_deg: FiniteFloat = Field(gt=0, lt=180, strict=True)
+    zoom: FiniteFloat = Field(gt=0, le=1e12, strict=True)
+    visible_mesh_ids: tuple[Identifier, ...] = Field(max_length=256)
 
     @model_validator(mode="after")
     def check_pose(self):
         if self.position == self.target or self.up == (0, 0, 0):
             raise ValueError("The camera needs a distinct position, target, and nonzero up vector.")
+        if len(set(self.visible_mesh_ids)) != len(self.visible_mesh_ids):
+            raise ValueError("Each visible mesh ID must occur only once.")
         return self
 
 
@@ -92,7 +98,7 @@ class View(ImmutableModel):
 
 class SetSlice(ImmutableModel):
     type: Literal["SET_SLICE"] = "SET_SLICE"
-    sop_instance_uid: str
+    sop_instance_uid: Identifier
 
 
 class SelectPoint(ImmutableModel):
@@ -102,7 +108,7 @@ class SelectPoint(ImmutableModel):
 
 class SetWindow(ImmutableModel):
     type: Literal["SET_WINDOW"] = "SET_WINDOW"
-    preset_id: str
+    preset_id: Identifier
 
 
 class SetCamera(ImmutableModel):
@@ -112,7 +118,7 @@ class SetCamera(ImmutableModel):
 
 class OpenReference(ImmutableModel):
     type: Literal["OPEN_REFERENCE"] = "OPEN_REFERENCE"
-    evidence_id: str
+    evidence_id: Identifier
 
 
 ManualAction = Annotated[
@@ -122,13 +128,13 @@ ManualAction = Annotated[
 
 
 class MutationRequest(ImmutableModel):
-    command_id: str = Field(min_length=1, max_length=128)
+    command_id: str = Field(min_length=1, max_length=128, pattern=r"^[^\x00]+$")
     expected_revision: int = Field(ge=0, strict=True)
     rendered_revision: int = Field(ge=0, strict=True)
 
 
 class CommandRequest(MutationRequest):
-    transcript: str = Field(min_length=1, max_length=2000)
+    transcript: str = Field(min_length=1, max_length=2000, pattern=r"^[^\x00]+$")
 
 
 class ViewActionRequest(MutationRequest):
@@ -136,6 +142,7 @@ class ViewActionRequest(MutationRequest):
 
 
 class SessionState(ImmutableModel):
+    session_id: str  # Public identity for multi-tab preconditions; not the authentication cookie.
     revision: int
     view: View
 
@@ -147,6 +154,7 @@ class CommandResult(SessionState):
     status: ResultStatus
     message: str
     evidence_id: str | None = None
+    restored_evidence_id: str | None = None
 
 
 class ReportEntry(ImmutableModel):
@@ -157,3 +165,8 @@ class ReportEntry(ImmutableModel):
 
 class Report(ImmutableModel):
     entries: list[ReportEntry]
+
+
+class SessionDetail(SessionState):
+    asset_revision: str
+    report: Report

@@ -24,6 +24,7 @@ export interface CaseView {
 }
 
 export interface Session {
+  session_id: string;
   revision: number;
   view: CaseView;
 }
@@ -53,6 +54,7 @@ export interface MutationResult extends Session {
   status: "applied" | "clarify" | "unsupported" | "unavailable" | "conflict";
   message: string;
   evidence_id?: string | null;
+  restored_evidence_id?: string | null;
 }
 
 export interface ReportEntry {
@@ -64,7 +66,7 @@ export interface ReportEntry {
 export interface ScrubViewApi {
   createSession(): Promise<Session>;
   getSession(): Promise<Session>;
-  sendCommand(request: CommandRequest): Promise<MutationResult>;
-  sendAction(request: ActionRequest): Promise<MutationResult>;
-  getReport(): Promise<{ entries: ReportEntry[] }>;
+  sendCommand(request: CommandRequest, sessionId?: string): Promise<MutationResult>;
+  sendAction(request: ActionRequest, sessionId?: string): Promise<MutationResult>;
+  getReport(sessionId?: string): Promise<{ entries: ReportEntry[] }>;
 }
