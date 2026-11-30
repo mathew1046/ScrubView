@@ -55,7 +55,10 @@ def main():
         subprocess.run(['docker', 'compose', 'exec', '-T', 'db', 'pg_dump', '-U', 'scrubview', '-d', 'scrubview', '-Fc'], cwd=REPO, stdout=output, check=True)
     if backup.stat().st_size == 0:
         raise RuntimeError('Empty database backup')
+    # Reject local-ahead/diverged branches, including an unapproved local commit.
+    run('git', 'merge-base', '--is-ancestor', 'HEAD', sha)
     run('git', 'merge', '--ff-only', sha)
+    assert run('git', 'rev-parse', 'HEAD', capture=True) == sha
     run('docker', 'compose', 'config', '--quiet')
     # Ignored build input; embedded into the served artifact for independent verification.
     exclude = REPO / '.git/info/exclude'
@@ -66,6 +69,32 @@ def main():
     (REPO / 'web/public/deployment.json').write_text(json.dumps(version) + '\n')
     # Build before replacing any running containers. Never delete persistent volumes.
     run('docker', 'compose', 'build')
+    # Recheck the remote tip immediately before changing running services.
+    run('git', 'fetch', 'origin', 'main')
+    if run('git', 'rev-parse', 'origin/main', capture=True) != sha:
+        print('Candidate superseded; keeping running services unchanged', flush=True)
+        return
+    assert run('git', 'rev-parse', 'HEAD', capture=True) == sha
+    import shutil
+    releases = Path('/home/ubuntu/scrubview-releases')
+    releases.mkdir(exist_ok=True, mode=0o755)
+    cases = releases / sha / 'cases'
+    if not cases.exists():
+        staging = releases / (sha + '.staging')
+        if staging.exists():
+            shutil.rmtree(staging)
+        shutil.copytree(REPO / 'web/public/cases', staging / 'cases')
+        staging.rename(cases.parent)
+    # Compose merges volume mounts by container target; this overrides only case data.
+    override = REPO / 'compose.override.yaml'
+    if '/compose.override.yaml' not in exclude.read_text():
+        with exclude.open('a') as output:
+            output.write('\n/compose.override.yaml\n')
+    mounts = {service: {'volumes': [{'type': 'bind', 'source': str(cases), 'target': '/srv/cases', 'read_only': True}]} for service in ('api', 'web')}
+    temporary_override = REPO / 'compose.override.yaml.tmp'
+    temporary_override.write_text(json.dumps({'services': mounts}) + '\n')
+    temporary_override.replace(override)
+    run('docker', 'compose', 'config', '--quiet')
     run('docker', 'compose', 'up', '-d', '--no-build', '--wait', '--wait-timeout', '180')
     assert b'<div id="root">' in get('/'), 'Public frontend missing'
     actual = json.loads(get('/deployment.json'))

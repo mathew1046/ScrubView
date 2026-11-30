@@ -12,7 +12,12 @@ authentication to read Actions results. The checkout must remain on main and
 have no tracked local modifications. Concurrent deployments are locked out.
 
 For each release the controller backs up PostgreSQL, fast-forwards the checkout,
-validates Compose and builds before replacing services. It retains the existing
+validates Compose and builds before replacing services. Local-ahead or diverged
+checkouts are rejected and the candidate must still be the remote main tip at
+cutover. Clinical assets are copied into SHA-specific release directories under
+`~/scrubview-releases/`; an ignored `compose.override.yaml` mounts these read-only
+into both services. Git updates never mutate the running release's case files.
+It retains the existing
 `.env`, Compose project, database and credentials volumes. It verifies container
 health, public HTTPS, all four case manifests, read-only API behavior and the
 exact served SHA at `/deployment.json` before recording success. The latest 10
