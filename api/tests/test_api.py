@@ -221,7 +221,8 @@ def test_unavailable_model_outcomes_never_capture(worker, monkeypatch):
         type="message", status="completed", content=[SimpleNamespace(type="refusal")],
     )], output_parsed=None)
     parse = Mock(side_effect=[TimeoutError(), ValueError("invalid structured output"), refusal])
-    monkeypatch.setattr(fallback, "OpenAI", lambda **_: SimpleNamespace(responses=SimpleNamespace(parse=parse)))
+    sdk = SimpleNamespace(responses=SimpleNamespace(parse=parse), close=Mock())
+    monkeypatch.setattr(fallback, "OpenAI", lambda **_: sdk)
     with worker() as browser:
         browser.begin()
         baseline = browser.state()
@@ -234,6 +235,8 @@ def test_unavailable_model_outcomes_never_capture(worker, monkeypatch):
             assert not result.get("evidence_id")
         assert parse.call_count == 3
         assert browser.state() == baseline and browser.report() == {"entries": []}
+        sdk.close.assert_not_called()
+    sdk.close.assert_called_once_with()
 
 
 @pytest.mark.parametrize(("changed", "diagnostic"), [

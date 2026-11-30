@@ -1,4 +1,4 @@
-"""Pure, whole-utterance parsing. Only Unrecognized may be offered to a fallback."""
+"""Offline, whole-utterance grammar and the shared typed command vocabulary."""
 
 import re
 from typing import Annotated, Literal
@@ -99,7 +99,8 @@ _AFTER_NOTE = re.compile(r"[^\S\r\n]*:(?:\r\n|\s)?|\r\n|\s")
 _NOTE_HINT = "Use one ‘with the note’ delimiter followed by the text to save."
 
 
-def _split_note(transcript: str) -> tuple[str, str | None]:
+def split_note(transcript: str) -> tuple[str, str | None]:
+    """Split once on the explicit delimiter, without rewriting the user's note."""
     marker = _NOTE.search(transcript)
     if marker is None:
         return transcript, None
@@ -116,7 +117,7 @@ def _split_note(transcript: str) -> tuple[str, str | None]:
 
 def extract_note(transcript: str) -> str | None:
     """Return the original note span, None if absent, or raise ValueError for an invalid span."""
-    return _split_note(transcript)[1]
+    return split_note(transcript)[1]
 
 
 _CAPTURE = re.compile(r"(?:add this view to (?:the )?report|save (?:this|the current) view)")
@@ -212,7 +213,7 @@ def parse_command(transcript: str, case: Case) -> SpokenAction:
     if len(transcript) > 2000 or not transcript.strip() or "\x00" in transcript:
         return Unsupported(message=_HELP)
     try:
-        instruction, note = _split_note(transcript)
+        instruction, note = split_note(transcript)
     except ValueError:
         return Clarify(message=_NOTE_HINT)
     # Unlike normalize(), leave hyphens intact: 'next -3 slices' is not +3.

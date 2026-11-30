@@ -10,7 +10,11 @@ These measurements are for the synthetic regression case (`?case=demo-001`). The
 
 These are individual runs using the same 64-slice fixture, not performance guarantees. The hosted run also passed 265 API/parser tests and five fixture tests: https://github.com/mathew1046/ScrubView/actions/runs/46420403969
 
-The optional OpenAI path produced 8/8 expected results and zero incorrect writes with a local Responses API test double. To measure live provider latency separately, use the opt-in replay documented in `docs/model-replay.md`. No live provider or microphone latency is included above.
+### Model-first replay
+
+A separate Chromium run used the real OpenAI SDK with a loopback Responses API test double, FastAPI and PostgreSQL. All **28/28** submissions had the expected result (25 applied, three clarified; zero incorrect writes). On the default kidney case, **Whereabouts on this scan is the renal mass?** moved both viewers back to the marked mass on slice **22/64**. The eight-paraphrase phantom replay restored the saved note and view, with submit-to-render p50 **362 ms** and p95 **540 ms**.
+
+All eight standard submissions in the model-enabled comparison reached the SDK. A simulated HTTP 503 applied a supported command once through the local parser; a mismatched landmark applied nothing. The test double inspected all 19 requests: input comprised the command portion, a note-present flag and the active case’s name catalog. It received no note text or imaging data. These are checks of the integration, not measurements of OpenAI accuracy, network latency or speech recognition. To measure a real provider, see `docs/model-replay.md`.
 
 The browser also saved Alpha's view, changed the slice and camera, reloaded, and restored the original CT and mesh pixels. A retry after losing the capture response produced exactly one report entry. A second tab replacing the session cookie could not write a stale note. Separate regressions exercised delayed CT paints, a mismatched DICOM SOP UID, a two-finger gesture and a display scale change.
 

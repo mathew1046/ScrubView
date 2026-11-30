@@ -1,0 +1,150 @@
+SCRUBVIEW | INDIA RUNS ON VOICE — HEALTHCARE
+Pitch deck text and sources. Captions are included; the argument does not depend on screenshots.
+
+==============================================================
+SLIDE 01
+SCALER × WISPR FLOW   /   HEALTHCARE
+SURGICAL TRAINING   /   INDIA
+A note that reopens the exact view.
+A resident can dictate a teaching note and return to the CT slice and 3D angle their instructor showed.
+Mathew Joseph  /  Devadathan M R
+Teaching prototype for simulation and debrief; not for diagnosis.
+Renal mass  /  de-identified kidney case
+
+==============================================================
+SLIDE 02
+THE PROBLEM
+Which view did the instructor mean?
+ILLUSTRATIVE TEACHING NOTE
+“Review the renal mass from this angle.”
+A useful reminder in the room. A puzzle at the next debrief.
+IN THE SKILLS LAB
+Surgery faculty point out the mass on one CT slice, then rotate the 3D model to show its position.
+AFTER THE CONSOLE MOVES
+The resident still has the words, but a note alone does not identify the slice, CT window or camera angle.
+AT THE DEBRIEF
+The resident scrolls and rotates to reconstruct the view. The instructor has to check it again.
+
+==============================================================
+SLIDE 03
+THE SOLUTION
+Three commands save one teaching view.
+Name the anatomy instead of its slice number. Dictate with Wispr Flow, review, then press Enter.
+01  /  FIND
+“Show the renal mass.”
+CT and 3D mark the same point.
+02  /  ROTATE
+“Rotate right 45 degrees.”
+The camera turns; the slice stays fixed.
+03  /  SAVE
+“Add this view to the report with the note Left renal mass marked for review.”
+The note stays with the rendered view.
+The crosshairs identify the same renal mass in both panes.
+
+==============================================================
+SLIDE 04
+REPLAY EVIDENCE
+One report entry restores both views.
+LIVE KIDNEY CASE
+Renal mass  /  slice 22 of 64 Soft-tissue window  /  45° azimuth
+“Left renal mass marked for review.”
+We moved to the right kidney on slice 34, changed the CT window and reloaded. Restore view brought back the saved slice, window, marker and 3D camera.
+40/40
+expected outcomes; zero incorrect writes in a separate automated replay of English text commands on a synthetic case.
+31 applied  /  5 asked for clarification  /  4 unsupported
+
+==============================================================
+SLIDE 05
+WHO IT IS FOR
+Start with postgraduate surgery teaching.
+One recurring case-review class is the first use case.
+DAILY USERS
+Residents practice finding and reopening a view. Surgery or radiology faculty teach the case and check the replay.
+PILOT SPONSOR
+A postgraduate teaching coordinator or simulation-lab lead can provide a workstation and two class slots.
+INDIA   /   M.S. GENERAL SURGERY   /   2026–27
+581
+institutions offering M.S. General Surgery
+6,349
+approved seats in their annual resident intake
+Training capacity, not active residents or customers.
+Source: National Medical Commission, 6 November 2026. Counts cover M.S. General Surgery only; see slide 8.
+
+==============================================================
+SLIDE 06
+DEPENDENCIES
+Voice leads. The class can keep going.
+A lab can run the core demo without a model subscription or API key.
+DEPENDENCY
+ROLE IN THE DEMO
+IF IT GETS COSTLY OR STOPS
+Wispr Flow
+Inserts speech as editable text. The resident reviews it before submitting.
+If Flow is unavailable or unaffordable, type the same commands or use the on-screen controls.
+OpenAI (optional)
+OpenAI can identify the requested action. A local command parser understands the core phrases without it.
+Turn it off to avoid model charges. If the API fails, use a supported phrase. An unvalidated action never changes the view.
+Lab host + PostgreSQL
+Docker runs the console and database. Kidney, liver and chest cases ship with the app.
+No external scan feed is needed. If the host or database fails, live saves pause; restart with the retained volume or restore a backup.
+Pilot costs to track: dictation access, lab hosting, storage and staff setup time.
+
+==============================================================
+SLIDE 07
+LAUNCH PLAN
+Earn a second class before a second site.
+Pilot ask: one teaching department, one workstation and two class slots.
+01
+WEEKS 1–2
+Recruit one class
+Send a one-minute renal-case replay to five postgraduate teaching leads via faculty introductions and direct email. Recruit one lead and ten residents.
+02
+WEEKS 3–4
+Test the handoff
+Compare usual notes with saved views on matched tasks. Record time to the faculty-confirmed view, dictation corrections and wrong restores.
+03
+WEEKS 5–8
+Grow by referral
+If the faculty lead runs a second class without us, ask for introductions to two peer departments. Give each the same case and scorecard.
+PILOT SUCCESS TARGET
+8 of 10 residents restore the right view unaided; zero wrong restores; a faculty-led repeat class.
+
+==============================================================
+SLIDE 08
+APPENDIX   /   SOURCES & IMAGE CREDIT
+Sources and image credits.
+INDIAN TRAINING CAPACITY
+National Medical Commission, 6 November 2026. Updated 2026–27 PG broad-speciality seat matrix. For M.S. General Surgery, we counted distinct college codes and summed approved seats.
+https://nmc.org.in/whats-new/download/1884
+PRODUCT & SOFTWARE REPLAY
+Public code and clean Docker launch
+https://github.com/mathew1046/ScrubView
+Kidney replay and 40-command regression
+https://github.com/mathew1046/ScrubView/actions/runs/46441783376
+KIDNEY IMAGES ON SLIDES 1, 3 AND 4
+Heller, N., Sathianathen, N., Kalapara, A., Walczak, E., Moore, K., Kaluzniak, H., Rosenberg, J., Blake, P., Rengel, Z., Oestreich, M., Dean, J., Tradewell, M., Shah, A., Tejpaul, R., Edgerton, Z., Peterson, M., Raza, S., Regmi, S., Papanikolopoulos, N., & Weight, C. (2019). Data from C4KC-KiTS. The Cancer Imaging Archive.
+ScrubView downsampled CT case KiTS-00004 and derived 3D surfaces and landmarks from published segmentations. Screenshots show these changes.
+https://doi.org/10.7937/TCIA.2019.IX49E8NX
+https://www.cancerimagingarchive.net/collection/c4kc-kits/
+https://creativecommons.org/licenses/by/3.0/
+https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/
+
+SUPPLEMENTARY REFERENCE
+Wispr Flow: starting a dictation
+https://docs.wisprflow.ai/articles/6409258247-starting-your-first-dictation
+
+ORIGINAL TCIA COLLECTION NOTICE — C4KC-KiTS
+License Information. The C4KC-KiTS collection is distributed under the CC BY 3.0 at http://creativecommons.org/licenses/by/3.0/ By downloading the data, you agree to abide by terms of this license.
+Data Usage Policy
+
+Any user accessing TCIA data must agree to:
+- Not use the requested datasets, either alone or in concert with any other information, to identify or contact individual participants from whom data and/or samples were collected and follow all other conditions specified in the TCIA Site Disclaimer. Approved Users also agree not to generate and use information (e.g., facial images or comparable representations) in a manner that could allow the identities of research participants to be readily ascertained. These provisions do not apply to research investigators operating with specific IRB approval, pursuant to 45 CFR 46, to contact individuals within datasets or to obtain and use identifying information under an IRB-approved research protocol. All investigators including any Approved User conducting “human subjects research” within the scope of 45 CFR 46 must comply with the requirements contained therein.
+
+- Acknowledge in all oral or written presentations, disclosures, or publications the specific dataset(s) or applicable accession number(s) and the NIH-designated data repositories through which the investigator accessed any data. Citation guidelines for doing this are outlined below.
+
+- If you are considering mirroring a copy of our publicly available datasets or providing direct access to any of the TCIA data via another tool or website using the REST API (https://wiki.cancerimagingarchive.net/x/NIIiAQ) please review our Data Analysis Centers (DACs) page (https://wiki.cancerimagingarchive.net/x/x49XAQ) for more information. DACs must provide attribution and links back to this TCIA data use policy and must require downstream users to do the same.
+
+The summary page for every TCIA dataset includes a Citations & Data Usage Policy tab.  Please consult the Citation & Data Usage Policy for each Collection before using them.
+- Most data are freely available to browse, download, and use for commercial, scientific and educational purposes as outlined in the Creative Commons Attribution 3.0 Unported License or the Creative Commons Attribution 4.0 International License.  In rare circumstances commercial use may be prohibited using Attribution-NonCommercial 3.0 Unported (CC BY-NC 3.0) or Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+
+- Most data are immediately accessible and do not require account registration.  A small subset of collections do require registration and special permission to gain access. Refer to the "Access" column on https://www.cancerimagingarchive.net/collections/ for more details.
