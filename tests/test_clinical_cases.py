@@ -97,12 +97,16 @@ SOURCE_CT = {
 # free text, nested sequences, private tags and overlays can all carry identity.
 CLINICAL_TAGS = frozenset("""
     ImageType SOPClassUID SOPInstanceUID StudyDate StudyTime AccessionNumber Modality Manufacturer
-    ReferringPhysicianName PatientName PatientID PatientBirthDate PatientSex PatientIdentityRemoved
+    ReferringPhysicianName PatientName PatientID PatientBirthDate PatientSex PatientIdentityRemoved DeidentificationMethod
     SliceThickness KVP SpacingBetweenSlices PatientPosition StudyInstanceUID SeriesInstanceUID StudyID
     SeriesNumber AcquisitionNumber InstanceNumber ImagePositionPatient ImageOrientationPatient
     FrameOfReferenceUID PositionReferenceIndicator SamplesPerPixel PhotometricInterpretation Rows Columns
     PixelSpacing BitsAllocated BitsStored HighBit PixelRepresentation PixelPaddingValue PixelPaddingRangeLimit
     BurnedInAnnotation WindowCenter WindowWidth RescaleIntercept RescaleSlope RescaleType PixelData
+""".split())
+FILE_META_TAGS = frozenset("""
+    FileMetaInformationGroupLength FileMetaInformationVersion MediaStorageSOPClassUID MediaStorageSOPInstanceUID
+    TransferSyntaxUID ImplementationClassUID ImplementationVersionName
 """.split())
 
 
@@ -229,12 +233,14 @@ def test_dicom_stack_and_deidentified_headers(case):
         assert np.isfinite([ds.RescaleSlope, ds.RescaleIntercept]).all() and ds.RescaleSlope != 0
         assert ds.preamble == bytes(128)
         assert {e.keyword for e in ds.iterall()} <= CLINICAL_TAGS, f"{item['sop_instance_uid']}: unexpected element"
+        assert {e.keyword for e in ds.file_meta} <= FILE_META_TAGS, "Unexpected file meta element (e.g. site AE title)"
         for field in ("PatientName", "PatientBirthDate", "PatientSex", "StudyID", "StudyDate", "StudyTime",
                       "AccessionNumber", "ReferringPhysicianName", "PositionReferenceIndicator"):
             assert ds[field].is_empty, f"{item['sop_instance_uid']}: {field}"
         assert re.fullmatch(r"SV-\d+", ds.PatientID), "Expected a generated teaching case pseudonym"
         patient_ids.add(ds.PatientID)
         assert ds.PatientIdentityRemoved == "YES" and ds.BurnedInAnnotation == "NO" and ds.Manufacturer == "ScrubView"
+        assert ds.DeidentificationMethod == "New identifiers and allowlisted CT attributes"
     assert len(patient_ids) == 1
 
 
@@ -344,6 +350,7 @@ def original_contains(annotation_path, ann, name, ct, point):
         shared = ann.SharedFunctionalGroupsSequence[0]
         col, row = np.reshape(shared.PlaneOrientationSequence[0].ImageOrientationPatient, (2, 3))
         d = point - np.array(frame.PlanePositionSequence[0].ImagePositionPatient)
+        assert abs(d @ np.cross(col, row)) <= MM_TOL, "Point is off the referenced SEG plane"
         spacing = np.array(shared.PixelMeasuresSequence[0].PixelSpacing)
         r, c = np.rint([d @ row, d @ col] / spacing).astype(int)
         pixels = pixel_array(annotation_path, index=index)
@@ -355,8 +362,10 @@ def original_contains(annotation_path, ann, name, ct, point):
     axes = np.reshape(ct.ImageOrientationPatient, (2, 3))
     rings = [c for c in roi.ContourSequence if any(
         im.ReferencedSOPInstanceUID == ct.SOPInstanceUID for im in c.ContourImageSequence)]
-    inside = [points_in_poly(np.zeros((1, 2)), (np.reshape(c.ContourData, (-1, 3)) - point) @ axes.T)[0]
-              for c in rings]
+    offsets = [np.reshape(c.ContourData, (-1, 3)) - point for c in rings]
+    for d in offsets:
+        np.testing.assert_allclose(d @ np.cross(*axes), 0, rtol=0, atol=MM_TOL)
+    inside = [points_in_poly(np.zeros((1, 2)), d @ axes.T)[0] for d in offsets]
     if any(c.ContourGeometricType == "CLOSEDPLANAR_XOR" for c in rings):
         assert all(c.ContourGeometricType == "CLOSEDPLANAR_XOR" for c in rings)
         return sum(inside) % 2 == 1
