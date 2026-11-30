@@ -13,4 +13,4 @@ COPY migrations/ ./migrations/
 COPY app/ ./app/
 USER 65534:65534
 EXPOSE 8000
-CMD ["sh", "-ec", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"]
+CMD ["sh", "-ec", "if [ -n \"${PGPASSWORD_FILE:-}\" ]; then PGPASSWORD=$(cat \"$PGPASSWORD_FILE\"); export PGPASSWORD; fi; alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"]

@@ -1,0 +1,969 @@
+{
+  "case_id": "liver",
+  "title": "Liver mass and vessels",
+  "source": {
+    "collection": "HCC-TACE-Seg",
+    "case_id": "HCC_002",
+    "url": "https://www.cancerimagingarchive.net/collection/hcc-tace-seg/",
+    "license": "CC BY 4.0",
+    "attribution": "Moawad, A. W., Fuentes, D., Morshid, A., Khalaf, A. M., Elmohr, M. M., Abusaif, A., Hazle, J. D., Kaseb, A. O., Hassan, M., Mahvash, A., Szklaruk, J., Qayyom, A., & Elsayes, K. (2021). Multimodality annotated HCC cases with and without advanced imaging segmentation [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.5FNA-0924\nCC BY 4.0: https://creativecommons.org/licenses/by/4.0/\nScrubView selected and downsampled CT acquisition 2 and derived surfaces and navigation landmarks from the published segmentations."
+  },
+  "study_uid": "2.25.75293244904497453822625275613746541617",
+  "frame_of_reference_uid": "2.25.242387440721628479725951668573599605564",
+  "image_orientation_patient": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+  ],
+  "pixel_spacing_mm": [
+    1.5625,
+    1.5625
+  ],
+  "rows": 256,
+  "columns": 256,
+  "slices": [
+    {
+      "sop_instance_uid": "2.25.319702625125235564579200160042308607287",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -330.0
+      ],
+      "url": "./assets/3a2fe8711280956645efb29ffa23abd6646787d5206b4b3971de9e8f55ced933/slices/0001.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.14077786449802488434083427507959129079",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -327.5
+      ],
+      "url": "./assets/d15b81404d13d524aeb3f77194ebb0202efc94b2601e154aee1fca8581ae0dc9/slices/0002.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.164510938153722421390659862092134379392",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -325.0
+      ],
+      "url": "./assets/e45ca74e107837f3118dd474b0a8de3e10775c2ce1e5f9aaacd3eb94122433f0/slices/0003.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.123436033212632650594636158686016934530",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -320.0
+      ],
+      "url": "./assets/60592047fe6dc583027283d786ee802134d738e6e3cecf80b8ff9208322e1f07/slices/0005.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.84359370213756040034330708156351635488",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -317.5
+      ],
+      "url": "./assets/148202e9c8dee50671a28b1121e9c6bfc647ec6a9de06bcf4c8bf0e384ef1a8d/slices/0006.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.214701372213966421437272493300044820220",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -315.0
+      ],
+      "url": "./assets/0d4ea87f8439a613ec45ef735298f07d50dfbb68180d9e6686038f728dd6aa80/slices/0007.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.203264567904895944274350865283959044307",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -312.5
+      ],
+      "url": "./assets/97099212161c9165615ceaab1d26c5018d6a60bb8b9eccdbcb28070c4e5cae5a/slices/0008.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.95451171932493474554650417770179094075",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -310.0
+      ],
+      "url": "./assets/d8e86ed510560eaab48023940e08bb24dac9b059e047262e084227598d01bc2d/slices/0009.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.172938515618258390361612765646357105910",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -307.5
+      ],
+      "url": "./assets/969d031b9b24f9a1875ae479f914c7041e1ea70b42c1d09dc1908f6a6f3104b1/slices/0010.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.335171775828728057072931220156456035754",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -302.5
+      ],
+      "url": "./assets/30804c4b61ba4e831696f105614880a5ec5c7951a130bd0a55c70b2b9f428b7b/slices/0012.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.296174180860180529326127216128604213867",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -300.0
+      ],
+      "url": "./assets/614a316492ef0b0d69396df58ca2e9aae105c65e55e2cbded07548bfc9fa4710/slices/0013.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.158693432252310203625402745286578233722",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -297.5
+      ],
+      "url": "./assets/c4e4936fb85e1bdef9642e872e9ce1c8debb59f2479b341022484cd6c3d6b623/slices/0014.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.313141812866065188213767167814568694324",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -295.0
+      ],
+      "url": "./assets/d77ab8cd98332debf97621216fb0edadd5bdca7727582fc7e57c99d345613439/slices/0015.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.142246896684464177246422554121388739706",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -292.5
+      ],
+      "url": "./assets/46d59714b5560d3b3a22f6bffb23855be79bfc98f12ab96e64661252dfe93cba/slices/0016.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.153101826294879079593881276334584878965",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -287.5
+      ],
+      "url": "./assets/e7dd228dcb74652011a56957ada9560c8984054d8868aea0ffaff7f934abcc7f/slices/0018.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.324968838916016055191446668229704157082",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -285.0
+      ],
+      "url": "./assets/f1bafa4723402a0dc4b73c33c4562d5bef2fd22a9161ab2a70b97909e1ec3af6/slices/0019.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.246226606704672408983116746321653351718",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -282.5
+      ],
+      "url": "./assets/6be216ea36b04ccc7ec58ed47ac33fb40213f7e5ebda813b0e90fddfbdddc697/slices/0020.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.329494967404277736214379898233644655354",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -280.0
+      ],
+      "url": "./assets/ad3c8e554909672aa64e164bd20c48f40b32086361b666033ba7fdfa9bc8f4ed/slices/0021.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.82829723694775377385242605270350030059",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -277.5
+      ],
+      "url": "./assets/9bbfd0c6ce4a3193f7e9d920daf2f152bbdbd3be3af0f8c16212bd1885dc6316/slices/0022.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.166445369299255848030978281950041188577",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -272.5
+      ],
+      "url": "./assets/2904cc10c3a102a0af8cca98dfabd1ebf67732a27e98d96a7bbbe078e56a1537/slices/0024.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.103810623401086466071803913143925832935",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -270.0
+      ],
+      "url": "./assets/ff128cd3416e81bc60bf80a344aa6076a1cb8fe2effddc262c192f348bfb06b6/slices/0025.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.123756234866984207083305415197473215215",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -267.5
+      ],
+      "url": "./assets/f5ae726ea791072da688645094570c1a96fca0a8b9a9fc8b76d101b583772102/slices/0026.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.72206025551729690062631468454215462921",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -265.0
+      ],
+      "url": "./assets/2e66234cfa8ffb409fcccde689ef36f620ea38cd8f0a2b9b6dadb9a4c265ab96/slices/0027.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.284311117073616107177971125579661034415",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -262.5
+      ],
+      "url": "./assets/ae85e9d82fe5ed0e70ac828f6b48052f43c9e3fe38b75486bbf57b197d0a040f/slices/0028.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.222631440691791774098467820456741630719",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -260.0
+      ],
+      "url": "./assets/28d4cbb285838e774f61d123c449d2b8c8976d2834f637dbd8d6e53e175d2dce/slices/0029.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.116691272712534062383979165149330436695",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -255.0
+      ],
+      "url": "./assets/93e6a4f79f41305edcb968b96e779fd6862126b6628e7e737ed90c8aab2f0178/slices/0031.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.50000297458556450314132715007378210973",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -252.5
+      ],
+      "url": "./assets/5b00e61ebff983c5631574fd3878c80b3478072b714e475ab07a4aa5ef100d5e/slices/0032.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.251457542335470431232324774661873436503",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -250.0
+      ],
+      "url": "./assets/60f9502a02b77dff105eb928c7f1696ab004eb411e392f848253daa8456611e8/slices/0033.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.251692305293939269148776285818890353353",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -247.5
+      ],
+      "url": "./assets/41877af478d348ef1d535bc0750a4a397818d06dc3ec4c398b83d777777c2d7e/slices/0034.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.49522195098113795821520752821605343906",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -245.0
+      ],
+      "url": "./assets/5209a98b450f7b97f8a49a3635b81ea018c34375fe73a1befcd859941b724c0d/slices/0035.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.3402501353158720566520531201057789131",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -240.0
+      ],
+      "url": "./assets/3649555227656bc8a8c0052bce6552b6840d43e1e9627eca069e09f86fcd5df9/slices/0037.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.114957235584166207695803140059738110634",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -237.5
+      ],
+      "url": "./assets/24ca062f0e24bd21a4aabc07b9f2161cd93945ac1f20c5abc9f9ba634f39af08/slices/0038.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.93750460181188062871822732548547680125",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -235.0
+      ],
+      "url": "./assets/4444496e8336b8f7123293dc9fbd80dadc00365e9f3f645703d37961953cc80d/slices/0039.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.128395464952500688655629122809115936183",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -232.5
+      ],
+      "url": "./assets/6c710c4c16f05cba12105320d864f8687a8f3bc9b3d0bf57dbbfad659bd2ce77/slices/0040.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.56249627583566644035591679894191493003",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -230.0
+      ],
+      "url": "./assets/e6e7d8be78ad6779bc95dd14bbab2159ffcbe5d0ccab5e0fe053c9a315320fd2/slices/0041.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.9483777428156835275607800664724816287",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -225.0
+      ],
+      "url": "./assets/76e03ce96cc948a3c2214b1b86d3b8d0ceb6c914d3bf5569ffd5ebc575437b9f/slices/0043.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.282850915581157229203725715444443688674",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -222.5
+      ],
+      "url": "./assets/65ae08d20f40c97f98cadee44171fb0341dce400f45f9e5a2d04bae4dbf28b10/slices/0044.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.32669355614535727515887988267841044297",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -220.0
+      ],
+      "url": "./assets/1e57befdcd34a4653135c6cab3692e4bfe91573b902eb9d5efae525f8280df5c/slices/0045.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.196303165687663914771367372890948406878",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -217.5
+      ],
+      "url": "./assets/f49661db88345f12a4b65bd75580d163a990a0ad77397f394529756a0741ea90/slices/0046.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.97835195036490723615992406439523454589",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -215.0
+      ],
+      "url": "./assets/c11e22c862a57c46140b6b0ea4f38f52b26394bb7dcb6cb393e45e682951d734/slices/0047.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.88704091167957086821167616703124179583",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -212.5
+      ],
+      "url": "./assets/ce0c7247b2f4df605d3b6257c9b6228917988a61c41307efcacd82ed76f73571/slices/0048.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.264212512582368757357947780409737625680",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -207.5
+      ],
+      "url": "./assets/cc45ba0b3b2681030c560bec6872b29fdc5b6de783508adc595d9adc1f4b67bb/slices/0050.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.222504681441211144505371024240431500563",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -205.0
+      ],
+      "url": "./assets/4fe93a6a4f32c1c365ff048305acba4523bead50f993156bfc745088bc1c6f8f/slices/0051.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.289663730213729065730093903759757709971",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -202.5
+      ],
+      "url": "./assets/6db67b51270badba9879513f18ed6daba0f23c40617b5323d0b8f2a358d493ce/slices/0052.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.260155551248899549935016237073797473400",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -200.0
+      ],
+      "url": "./assets/18e760843cc3953124cbb5dbbcc46a67ef680284913070094c2d6e6b59edd0d3/slices/0053.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.107931524948450074585331869335625584259",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -197.5
+      ],
+      "url": "./assets/41064fe89b419b89770e548c4b06e09908d4ee39aac3c7984c0f7273878e8415/slices/0054.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.336077449091071296202617550255971388095",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -192.5
+      ],
+      "url": "./assets/7131927baec4bc3f11f29c2d741fb1ecc6e0e6b0971e8385b5d0cbe6b6bdfb67/slices/0056.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.32854898230183249534648165475295395929",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -190.0
+      ],
+      "url": "./assets/eb276341420125c22900cd9441f99ce8baced3dba3481f8c86631011b3616857/slices/0057.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.322629829148617837354166980338390354812",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -187.5
+      ],
+      "url": "./assets/fd1f4586309a08d7e1f0ed01e3eab3fb47849166a2e9dfb643f206f588b07c98/slices/0058.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.78763209285957123603613592708564022097",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -185.0
+      ],
+      "url": "./assets/93cd84bd4a82c4d459c21ff5f08b6311b67fc66cc2b8d4ea874b8509d4247708/slices/0059.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.291136685132121682006753534007590064285",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -182.5
+      ],
+      "url": "./assets/0fe2b063f845c2c88fe8219a76ddc6950849a79685798978015f08d13d9b4f0b/slices/0060.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.43894963153807860063963875741978422992",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -177.5
+      ],
+      "url": "./assets/bb593769e3d50352ff32f3ed4e3d3f6919136a2997970c331ae5a14f6707d1f4/slices/0062.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.119801228684597081756205042865687598583",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -175.0
+      ],
+      "url": "./assets/84b3621c47dd1a5a7f76e11d3616ecf96347ca7fd210f9ef0e97615b211c7e38/slices/0063.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.143298203007255071433628124687885000040",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -172.5
+      ],
+      "url": "./assets/9ae7f135ec9ec17c0ada71115835a09d86fd01abb4f85a53621943d19a8e4565/slices/0064.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.49599409377836663191961850347639491821",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -170.0
+      ],
+      "url": "./assets/b7f23b39943c87671488c94a603fac6c99eff0032333e2f8174c41f561d42454/slices/0065.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.247861842420144732208757974228066220261",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -167.5
+      ],
+      "url": "./assets/4413ad3cfdc31ecabd0c10fa180a0538e8cd1f1bef1ee431141a052c06600127/slices/0066.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.55444708792959352998848797345394473014",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -165.0
+      ],
+      "url": "./assets/3dd56fe024d889bed94fe1dc4446e2f2239618d11fea4882402e43b4146f10aa/slices/0067.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.246967985028534749958339325401514344340",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -162.5
+      ],
+      "url": "./assets/695fa66404cc2edd3799c67bab78fd03d817f2c8228b9d3fa9308a22f0d4d008/slices/0068.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.6731027015874821960325215487101096744",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -160.0
+      ],
+      "url": "./assets/f7fdb9f147864e60e0a29899f686accf7180d70533443938faf41ec835f08a00/slices/0069.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.6050557375902571681752641373722543210",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -157.5
+      ],
+      "url": "./assets/7f7861061a857e37cc22962eefeaec694295d81e5897ef5ae8e41e4403d3dcf9/slices/0070.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.308296009169036350589053492231342599409",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -155.0
+      ],
+      "url": "./assets/6a057862ead324a2994e151da109f0d345dadd25840c077244b965ffcc9983b2/slices/0071.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.200416296749376128140541246163673852046",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -152.5
+      ],
+      "url": "./assets/cc885be8d9e0b13f95c220eb11554680ca7fd4d837fcb2ebb714b95ca1038af9/slices/0072.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.66921987316461255581873687298992907247",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -150.0
+      ],
+      "url": "./assets/df95fd562018b8cc95f4e46c530cdfd18c179b216aa9baf0ce943b24ae5f346c/slices/0073.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.195095141413775446599361380081255762748",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -145.0
+      ],
+      "url": "./assets/e296ad2ae9e6bcac463cfa7ec12128e7044c75e32fe8753f6478e5966c4a61b5/slices/0075.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.152087518127112193024491461602422490237",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -142.5
+      ],
+      "url": "./assets/6e3ba18e685bbd57e8738870d1633d252ce76a22af13eed90a41524ab3fcbac8/slices/0076.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.66858320454963492694922546613522603516",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -140.0
+      ],
+      "url": "./assets/16287bdb9ff429a4382de99761297a475878a9e7743bc65bc0b7a6728819d645/slices/0077.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.73065771919523597661518328079283799901",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -137.5
+      ],
+      "url": "./assets/9dc4994904898608280357e0f9f8c4ba41ad2f6d6a80baaabcd6205015d03c94/slices/0078.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.223221624077563159904737416819594745644",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -135.0
+      ],
+      "url": "./assets/a31c9eaf76bd91d36144b572ddcf7a244be3f3fdf9d07d3b1b29c2319ddbd561/slices/0079.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.333555282609678767990635361176303205505",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -130.0
+      ],
+      "url": "./assets/9d750a68e05b69da5104b079cf346f372e0c0a8a26c86fa566b4f2712864b587/slices/0081.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.116135521303168797833486479869940667096",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -127.5
+      ],
+      "url": "./assets/dc1f6bdfbec03402f30e3c2a2da6ef3d6acd982fd541706d2a5c0804ca40bd43/slices/0082.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.310305203150212382813427288042072918824",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -125.0
+      ],
+      "url": "./assets/4100cbd1543ae5cafe75cecc740194bd4f205809dc06e5f9a1bf5e73185d4e55/slices/0083.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.160741787884509413251603815505355349994",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -122.5
+      ],
+      "url": "./assets/2f1e691e81939f58af0bf9a992f0b5811c892fa0146374f3397db686c8d6c92c/slices/0084.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.161230818778341044586330657370706330574",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -120.0
+      ],
+      "url": "./assets/7baa02d6b916c2df3b58bcba7d23550e173aa895a12d2abefda2c05eb7397ce1/slices/0085.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.334064499672095131493035516189269693956",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -117.5
+      ],
+      "url": "./assets/dec1db1824ae18201f7db6b58c521200bfd3a2bbcd3cb256634a3f9fe958ba9c/slices/0086.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.58049794328114914747952519286499860630",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -112.5
+      ],
+      "url": "./assets/7c8341d4ef6533e3158f1cae01ed1d574614f49fae3239f5e550cadb8650bafc/slices/0088.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.100252131566075824242583733082772956070",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -110.0
+      ],
+      "url": "./assets/391d3f5a45f6449c463cc4e95cb4048351cc1b3662417d1ad99fb4e228b96fb1/slices/0089.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.326785734273731762004580928222950404755",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -107.5
+      ],
+      "url": "./assets/6367e688397fa701f7d51cffe162604cb9c383938c5d7919abfacb4072dc0985/slices/0090.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.299466460064935769354720617139176664404",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -105.0
+      ],
+      "url": "./assets/639709d4a66c86201909f35934673425210f5576cb8f587c4243bc3ab6a54b57/slices/0091.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.155600841403018457978040867330375696226",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -102.5
+      ],
+      "url": "./assets/b6061548579edb85ef2e452ae778ef8c59cc24c0113ea697b3167c0146c00d72/slices/0092.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.119292147766608308018821533986527048265",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -97.5
+      ],
+      "url": "./assets/461376df958ac618247d67127ca39b8209fb8a1aabf04a76871903b04df55d5b/slices/0094.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.2133422409338976911038283903001374415",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -95.0
+      ],
+      "url": "./assets/e91cf08173006734df1d5eee6c034622a94c2c822f12218ec45610f57d060b6c/slices/0095.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.183412789163883352134175268873861377645",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -92.5
+      ],
+      "url": "./assets/2a5665c8189bde08d7fe56967fd4f3affe6bd75f7b66d3efbd7ca50fefae91d1/slices/0096.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.77079758715261181921037213233387220939",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -90.0
+      ],
+      "url": "./assets/e62df467b9d95a8dcbe39b0e767fe35e17c1daf8be559e8160fb98b8f92dbe24/slices/0097.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.7791447525411154469822300034817437226",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -87.5
+      ],
+      "url": "./assets/1202f5ab0ea624802769c570433c8e83d153a2bf9349b674610baa9a938862ab/slices/0098.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.167811604774144405328157611986731820950",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -82.5
+      ],
+      "url": "./assets/85d84f17c890645ffad21600534b27da2570f3ee3b17761c6d956974e7b340f1/slices/0100.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.8927773384333180884571481686029765277",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -80.0
+      ],
+      "url": "./assets/c8116d3f6b8bc39fe1bd9f0257416d6e39f933ad9669a8f7519bb11557bd57e0/slices/0101.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.230390585648843766847959808752892337188",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -77.5
+      ],
+      "url": "./assets/a03bc3a9e657065a5c22b9600ef515369e929f14fb99288f79bc0df9c9f16a2c/slices/0102.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.171289561708469406022569919438855425751",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -75.0
+      ],
+      "url": "./assets/624a0a7ba45d58f3685432d2b9ccbfa49436b82c5b4e35204576ab260e793724/slices/0103.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.301970516826057201897647999114753687369",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -72.5
+      ],
+      "url": "./assets/07419c894fa5684135cf6cea44be9ed705e0c7dd3b312470673eb98e2a61bbb8/slices/0104.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.184144407698978333032396059482617235383",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -70.0
+      ],
+      "url": "./assets/4f48ce800355440ab30c473cadb52332b83c52e087bcecc8713866a36a954307/slices/0105.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.170353986834993521829208797973588716189",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -65.0
+      ],
+      "url": "./assets/81e2e541d3e62a86889fe7fe35817975ab4ee846ef6d547027a441082e7fdae2/slices/0107.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.60529294772515706778386701292923300718",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -62.5
+      ],
+      "url": "./assets/70cab07320a63c2714957986ca3c805d29a2be2a389aee87162c34048bb09c86/slices/0108.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.28394387534234728708291321982844455541",
+      "image_position_lps_mm": [
+        -206.0,
+        -200.0,
+        -60.0
+      ],
+      "url": "./assets/f4add193b76ff59b3df72692ae5b7b4306ca769c81c55dbab4cd4a06be63bb42/slices/0109.dcm"
+    }
+  ],
+  "meshes": [
+    {
+      "id": "aorta",
+      "url": "./assets/310c6b74bc5f432b6fd0214cec1a3e9b72c54b40a78437e24dd324c93c89fcdd/meshes/aorta.json",
+      "opacity": 1.0,
+      "color": "#ed8e9e"
+    },
+    {
+      "id": "liver",
+      "url": "./assets/001596b15516d14ae4284f1a4de711dfb47eb3cfe0d9bb25f6ab74c98a6169a9/meshes/liver.json",
+      "opacity": 0.24,
+      "color": "#62c6b3"
+    },
+    {
+      "id": "liver-mass",
+      "url": "./assets/4f3afac0fd18ffd18f8d5906b2b3cf14f1e02728d56673ebb1a8df609540c182/meshes/liver-mass.json",
+      "opacity": 1.0,
+      "color": "#ffae68"
+    },
+    {
+      "id": "portal-vein",
+      "url": "./assets/147135fc688249299a2ad14d51c6ea7efe7bb2f6fbf02ff43bcb03936c3fbe73/meshes/portal-vein.json",
+      "opacity": 1.0,
+      "color": "#83adff"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "liver-mass",
+      "label": "Liver mass",
+      "lps_mm": [
+        -106.0,
+        28.125,
+        -137.5
+      ],
+      "aliases": [
+        "mass",
+        "tumor",
+        "tumour",
+        "liver tumor",
+        "liver tumour",
+        "hepatic mass"
+      ]
+    },
+    {
+      "id": "portal-vein",
+      "label": "Portal vein",
+      "lps_mm": [
+        -68.5,
+        -21.875,
+        -162.5
+      ],
+      "aliases": [
+        "hepatic portal vein"
+      ]
+    },
+    {
+      "id": "liver",
+      "label": "Liver",
+      "lps_mm": [
+        -126.3125,
+        -46.875,
+        -190.0
+      ],
+      "aliases": [
+        "liver parenchyma"
+      ]
+    },
+    {
+      "id": "aorta",
+      "label": "Abdominal aorta",
+      "lps_mm": [
+        -1.3125,
+        7.8125,
+        -165.0
+      ]
+    }
+  ],
+  "window_presets": [
+    {
+      "id": "soft-tissue",
+      "label": "Soft tissue",
+      "voi": {
+        "lower": -160,
+        "upper": 240
+      }
+    },
+    {
+      "id": "wide",
+      "label": "Wide",
+      "voi": {
+        "lower": -1024,
+        "upper": 1024
+      }
+    }
+  ],
+  "scene_origin_lps_mm": [
+    -48.96875,
+    -17.1875,
+    -192.5
+  ],
+  "series_uid": "2.25.136156207848805530343065067456570205912",
+  "asset_revision": "sha256:e45ef247badaa8d93c9e9837afda95eaba04172c83a6c581fed6ff3e5b4d97d2"
+}

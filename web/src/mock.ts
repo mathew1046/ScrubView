@@ -1,5 +1,6 @@
 import { SessionReplacedError } from "./api";
 import type { ImagingCase } from "./fixture";
+import { randomId } from "./randomId";
 import type {
   ActionRequest, Camera, CaseView, CommandRequest, MutationResult, ReportEntry,
   ScrubViewApi, Session, ViewAction,
@@ -20,7 +21,7 @@ interface MockSession {
   requests: Record<string, ({ hash: string } | { input: string }) & { output: MutationResult }>;
 }
 
-const storageKey = "scrubview-starter-v1";
+const legacyStorageKey = "scrubview-starter-v1";
 const commandsPath = "/api/session/commands";
 const actionsPath = "/api/session/view-actions";
 const noteHint = "Use one ‘with the note’ delimiter followed by the text to save.";
@@ -28,13 +29,16 @@ const angleHint = "Choose a rotation between 1 and 180 degrees.";
 const stepHint = "Choose a slice count between 1 and 100.";
 const entryHint = "Choose a positive, whole report entry number.";
 const strayHyphen = /(?<![\p{L}\p{N}_])-|-(?![\p{L}\p{N}_])/u;
+const contextualTargets = ["target", "mark", "it"];
 
 function canonicalJson(value: unknown) {
   return JSON.stringify(value, (_, item) => item && typeof item === "object" && !Array.isArray(item)
     ? Object.fromEntries(Object.keys(item).sort().map((key) => [key, item[key]])) : item);
 }
 
-async function sha256(text: string) {
+async function requestFingerprint(text: string) {
+  // SubtleCrypto is unavailable on plain HTTP. Keep the exact canonical request there.
+  if (!crypto.subtle) return `json:${text}`;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -106,10 +110,23 @@ function rotate(camera: Camera, degrees: number): Camera {
 
 export function createMockApi(imaging: ImagingCase): ScrubViewApi {
   const { manifest, sliceIds } = imaging;
+  const storageKey = manifest.case_id === "demo-001" ? legacyStorageKey : `${legacyStorageKey}:${manifest.case_id}`;
   let lastSession: string | undefined;
 
+  function targetHint(label?: string) {
+    let choices = manifest.landmarks;
+    if (!choices.length) return "This case has no named targets.";
+    if (label && !contextualTargets.includes(label)) {
+      // A partial name narrows a question; it never selects a target. Prefer actual labels over incidental aliases.
+      const mentions = (name: string) => ` ${targetAlias(name)} `.includes(` ${label} `);
+      const named = choices.filter((item) => mentions(item.id) || mentions(item.label));
+      choices = named.length ? named : choices.filter((item) => item.aliases?.some(mentions));
+    }
+    return choices.length ? choices.map((item) => item.label).join(" or ") + "?" : "Choose a named target from this case.";
+  }
+
   function reset(): MockSession {
-    const data = { session: { session_id: crypto.randomUUID(), revision: 0, view: imaging.initialView() }, references: [], requests: {} };
+    const data = { session: { session_id: randomId(), revision: 0, view: imaging.initialView() }, references: [], requests: {} };
     sessionStorage.setItem(storageKey, JSON.stringify(data));
     return data;
   }
@@ -117,9 +134,15 @@ export function createMockApi(imaging: ImagingCase): ScrubViewApi {
   function read(expectedSession?: string): MockSession {
     const saved = sessionStorage.getItem(storageKey);
     const data: MockSession = saved ? JSON.parse(saved) : reset();
+    // Check ownership before binding, migrating, listing evidence, or replaying a cached receipt.
+    const foreign = (view: CaseView) => view?.case_id !== manifest.case_id;
+    if (foreign(data.session.view) || data.references.some(({ view }) => foreign(view)) ||
+        Object.values(data.requests).some(({ output }) => foreign(output.view))) {
+      throw new Error("The stored session contains data from a different case. Start a new demo.");
+    }
     if (!data.session.session_id) {
       // Keep existing references (including their published IDs) and replay history on upgrade.
-      data.session.session_id = crypto.randomUUID();
+      data.session.session_id = randomId();
       sessionStorage.setItem(storageKey, JSON.stringify(data));
     }
     if (expectedSession !== undefined && data.session.session_id !== expectedSession) {
@@ -146,13 +169,15 @@ export function createMockApi(imaging: ImagingCase): ScrubViewApi {
     operation: (data: MockSession, request: T) => MutationResult, expectedSession = boundId()) {
     const request = structuredClone(body);
     const canonical = canonicalJson({ endpoint, ...request });
-    const hash = await sha256(canonical);
+    const hash = await requestFingerprint(canonical);
     // Read after hashing so another in-flight mutation can't be overwritten with an old snapshot.
     const data = read(expectedSession);
     if (Object.hasOwn(data.requests, request.command_id)) {
       const previous = data.requests[request.command_id];
       if ("hash" in previous) {
-        if (previous.hash === hash) return { ...previous.output, session_id: data.session.session_id };
+        if (previous.hash === hash || (previous.hash.startsWith("json:") && previous.hash.slice(5) === canonical)) {
+          return { ...previous.output, session_id: data.session.session_id };
+        }
       } else {
         const legacy: CommandRequest | ActionRequest = JSON.parse(previous.input);
         const path = "transcript" in legacy ? commandsPath : actionsPath;
@@ -231,7 +256,7 @@ export function createMockApi(imaging: ImagingCase): ScrubViewApi {
     const { view, revision } = data.session;
     if (/^(?:add this view to (?:the )?report|save (?:this|the current) view)$/.test(text)) {
       if (request.rendered_revision !== revision) return result(data, "conflict", "Wait for both panels to display the current view before saving.");
-      const entry = { evidence_id: crypto.randomUUID(), note: note ?? "", created_at: new Date().toISOString() };
+      const entry = { evidence_id: randomId(), note: note ?? "", created_at: new Date().toISOString() };
       data.references.push({ entry, view, revision, event_id: request.command_id,
         series_uid: manifest.series_uid, frame_of_reference_uid: manifest.frame_of_reference_uid });
       return { ...apply(data, view, "View saved to the report."), evidence_id: entry.evidence_id };
@@ -240,13 +265,15 @@ export function createMockApi(imaging: ImagingCase): ScrubViewApi {
     const show = text.match(/^(?:show|find|jump to|select) (.+)$/);
     const rawLabel = show?.[1] ?? text;
     const label = targetAlias(rawLabel);
-    const contextual = show && ["target", "mark", "it"].includes(rawLabel.replace(/^the /, ""));
+    const contextual = show && contextualTargets.includes(rawLabel.replace(/^the /, ""));
+    const named = strayHyphen.test(rawLabel) ? [] : manifest.landmarks.filter((item) =>
+      [item.id, item.label, ...(item.aliases ?? [])].some((name) => targetAlias(name) === label));
     const point = contextual ? (view.marker ? manifest.landmarks.find((item) => item.id === view.marker?.id)
       : manifest.landmarks.length === 1 ? manifest.landmarks[0] : undefined)
-      : !strayHyphen.test(rawLabel) && manifest.landmarks.find((item) => [targetAlias(item.id), targetAlias(item.label)].includes(label));
-    if (show || point) {
+      : named.length === 1 ? named[0] : undefined;
+    if (show || named.length) {
       return point ? apply(data, imaging.focus(view, { id: point.id, lps_mm: point.lps_mm }), "Showing " + point.label + ".")
-        : result(data, "clarify", contextual && manifest.landmarks.length ? manifest.landmarks.map((p) => p.label).join(" or ") + "?" : "Choose a named target from this case.");
+        : result(data, "clarify", targetHint(label));
     }
     if (/^rotate\b/.test(text)) {
       const orbit = text.match(/^rotate (?:(left|right) (.+)|(.+) (left|right))$/);
@@ -269,7 +296,7 @@ export function createMockApi(imaging: ImagingCase): ScrubViewApi {
       return number ? restore(data, data.references[number - 1]) : result(data, "unsupported", entryHint);
     }
     if (/^(?:save|add)\b/.test(text)) return result(data, "clarify", noteHint);
-    if (/^(?:show|find|jump|select)\b/.test(text)) return result(data, "clarify", "Choose a named target from this case.");
+    if (/^(?:show|find|jump|select)\b/.test(text)) return result(data, "clarify", targetHint());
     if (/^use\b/.test(text)) return result(data, "clarify", "Choose a display preset from this case.");
     return result(data, "unsupported", help);
   }

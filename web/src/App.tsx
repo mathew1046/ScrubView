@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent, KeyboardEvent } from "react";
+import type { CSSProperties, FormEvent, KeyboardEvent } from "react";
 import { createApi, apiMode, RequestRejectedError, sessionChanged, SessionMissingError } from "./api";
 import { loadCase, type ImagingCase } from "./fixture";
 import { Icon } from "./Icon";
+import { randomId } from "./randomId";
 import { ReportPanel, type ReportStatus } from "./ReportPanel";
 import { ctThumbnail, useReportPreviews } from "./reportPreviews";
 import type {
@@ -17,8 +18,9 @@ import type {
 } from "./types";
 import { CtPanel } from "./viewers/ct";
 import { MeshPanel } from "./viewers/mesh";
+import { surfaceAppearance } from "./viewers/presentation";
 
-const examples = ["Show target Alpha", "Rotate right 30 degrees", "Add this view to the report"];
+const viewExamples = ["Rotate right 30 degrees", "Add this view to the report"];
 const notePrompt = "Add this view to the report with the note ";
 type Pane = "ct" | "mesh";
 type Notice = { text: string; kind: "idle" | "success" | "clarify" | "error" };
@@ -115,6 +117,7 @@ export function App() {
   }
 
   function clearWorkspace() {
+    resources.current = null;
     current.current = undefined;
     panels.current = { ct: false, mesh: false };
     lastPainted.current = undefined;
@@ -189,7 +192,7 @@ export function App() {
       if (current.current && current.current.session_id !== next.session_id) clearWorkspace();
       if (belowFloor(next)) throw new Error("The API returned an older revision of this demo. Retry to refresh it.");
       resources.current = { imaging, api };
-      selectSession(next.session_id);
+      selectSession(next.session_id, next.view.case_id);
       commit(next, undefined, next.revision === 0);
       setNeedsSync(false);
       setNotice({ text: mode === "replacement" ? "Demo session changed. Review the current view before submitting a command." : "Ready for a command.", kind: "idle" });
@@ -239,9 +242,9 @@ export function App() {
 
   async function execute(submission: Submission, replay = false) {
     const { source, request, draft } = submission;
-    const { api, imaging } = resources.current!;
+    if (!resources.current || locked.current || current.current?.session_id !== source.session_id) return;
+    const { api, imaging } = resources.current;
     const scope = generation.current;
-    if (locked.current || current.current?.session_id !== source.session_id) return;
     locked.current = true;
     setBusy(true);
     try {
@@ -324,7 +327,7 @@ export function App() {
     const painted = panels.current.ct && panels.current.mesh && lastPainted.current === source;
     const recovery = "action" in operation && operation.action.type === "OPEN_REFERENCE" && canRecoverView;
     if (!painted && !recovery) return;
-    const request = { ...operation, command_id: crypto.randomUUID(), expected_revision: source.revision,
+    const request = { ...operation, command_id: randomId(), expected_revision: source.revision,
       rendered_revision: painted ? source.revision : lastPainted.current?.revision ?? 0 };
     void execute({ source, request, draft, restartViewers: recovery });
   }
@@ -389,8 +392,15 @@ export function App() {
     };
   }
 
+  const manifest = imaging?.manifest;
+  const phantom = manifest?.case_id === "demo-001";
+  const primary = manifest?.landmarks[0]?.label;
+  const targetExample = primary && (phantom ? `Show target ${primary}` : `Show the ${primary.toLowerCase()}`);
+  const examples = targetExample ? [targetExample, ...viewExamples] : viewExamples;
   const marker = session?.view.marker;
-  const targetName = imaging?.manifest.landmarks.find((landmark) => landmark.id === marker?.id)?.label;
+  const targetName = manifest?.landmarks.find((landmark) => landmark.id === marker?.id)?.label;
+  const targetStyle = manifest && marker && targetName
+    ? { "--target-color": surfaceAppearance(manifest, marker.id).color } as CSSProperties : undefined;
   const mismatch = mismatchKey ? `Asset revision mismatch. ${needsSync ? notice.text : "The session and the local imaging files belong to different case versions."}` : "";
   const rendering = session && rendered !== session;
   const statusText = mismatch || panelError || (rendering && !uncertain && !needsSync
@@ -412,13 +422,13 @@ export function App() {
       <main className="workspace">
         <div className="workspace-heading">
           <div>
-            <p className="eyebrow">Synthetic case</p>
-            <h1>Imaging workspace</h1>
+            <p className="eyebrow">{manifest ? (phantom ? "Synthetic case" : "Clinical case") : "Imaging case"}</p>
+            <h1>{manifest?.title ?? (!phantom && primary ? primary : "Imaging workspace")}</h1>
           </div>
           {session && (
             <dl className="case-context">
               <div><dt>Case</dt><dd>{session.view.case_id}</dd></div>
-               <div><dt>{rendering ? "Pending target" : "Target"}</dt><dd className="context-target" data-target={marker?.id}>{targetName ?? (marker ? "Selected point" : "—")}</dd></div>
+              <div><dt>{rendering ? "Pending target" : "Target"}</dt><dd className="context-target" data-target={marker?.id} style={targetStyle}>{targetName ?? (marker ? "Selected point" : "—")}</dd></div>
               {marker && <div><dt>LPS (mm)</dt><dd>{marker.lps_mm.map((n) => n.toFixed(1)).join(", ")}</dd></div>}
               <div><dt>Revision</dt><dd>{session.revision}</dd></div>
             </dl>
@@ -449,11 +459,11 @@ export function App() {
                 id="command-input"
                 aria-label="Command text"
                 aria-describedby="command-help"
-                 rows={2}
-                 placeholder="Show target Alpha"
-                 value={command}
-                 disabled={!session}
-                 readOnly={Boolean(uncertain)}
+                rows={2}
+                placeholder={targetExample ?? "Type a command"}
+                value={command}
+                disabled={!session}
+                readOnly={Boolean(uncertain)}
                 onChange={(event) => setCommand(event.target.value)}
                 onKeyDown={submitOnEnter}
               />
@@ -481,6 +491,16 @@ export function App() {
             onRetry={() => { if (session && resources.current) void refreshReport(resources.current.api, session.session_id); }}
             onRestore={restore} onPrepare={() => prepare(notePrompt)} />
         </div>
+        {manifest?.source && (
+          <footer className="tool-description">
+            <details style={{ overflowWrap: "anywhere" }}>
+              <summary>Image source: {manifest.source.collection} · {manifest.source.case_id} · {manifest.source.license}</summary>
+              <p style={{ whiteSpace: "pre-line" }}>{manifest.source.attribution}</p>
+              <p>{manifest.source.url}</p>
+              <p>When sharing these images, retain the dataset credit and DOI. TCIA data-use policy: https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/</p>
+            </details>
+          </footer>
+        )}
       </main>
     </div>
   );

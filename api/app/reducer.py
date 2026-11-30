@@ -9,7 +9,7 @@ from .models import (
 )
 from .parser import (
     ApplyWindow, Capture, Clarify, OpenNumber, Orbit, ShowLandmark, SpokenAction, StepSlices,
-    Unavailable, Unsupported,
+    Unavailable, Unsupported, landmark_prompt,
 )
 
 
@@ -53,8 +53,7 @@ def reduce_view(
             case ShowLandmark(label=label):
                 landmark = case.landmark(label, view.marker)
                 if landmark is None:
-                    options = " or ".join(item.label for item in case.manifest.landmarks)
-                    return Reduction("clarify", f"{options}?" if options else "This case has no named targets.", view)
+                    return Reduction("clarify", landmark_prompt(case, label), view)
                 marker = Marker(id=landmark.id, lps_mm=landmark.lps_mm)
                 return Reduction("applied", f"Showing {landmark.label}.", case.focus(view, marker))
             case StepSlices(offset=offset):

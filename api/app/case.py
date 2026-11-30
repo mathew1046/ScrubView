@@ -73,7 +73,8 @@ Named = TypeVar("Named", Landmark, WindowPreset)
 def _alias_index(items: tuple[Named, ...], key: Callable[[str], str]) -> dict[str, Named]:
     aliases: dict[str, Named] = {}
     for item in items:
-        for alias in {key(item.id), key(item.label)}:
+        names = (item.id, item.label, *item.aliases) if isinstance(item, Landmark) else (item.id, item.label)
+        for alias in {key(name) for name in names}:
             if not alias or "\x00" in alias or alias in aliases:
                 raise ValueError(f"Invalid or ambiguous case alias: {alias!r}.")
             aliases[alias] = item
@@ -147,12 +148,16 @@ class Case:
         return self._presets.get(_alias(label))
 
     def initial_view(self) -> View:
-        # Randomness belongs only to session creation. The tiny demo manifest has
-        # no eligible interior plane, so it always opens on its first slice.
+        # The first clinical landmark is the subject of the teaching case. Show
+        # its CT plane on entry without claiming that the user has selected it.
+        if self.manifest.source and self.manifest.landmarks:
+            opening_sop = self.nearest_slice(self.manifest.landmarks[0].lps_mm)
+        else:
+            opening_sop = choice(self._interior_sops) if self._interior_sops else self.slices[0].sop_instance_uid
         return View(
             case_id=self.manifest.case_id,
             asset_revision=self.manifest.asset_revision,
-            sop_instance_uid=choice(self._interior_sops) if self._interior_sops else self.slices[0].sop_instance_uid,
+            sop_instance_uid=opening_sop,
             ct_voi=self.manifest.window_presets[0].voi,
             marker=None,
             camera=self._opening_camera,

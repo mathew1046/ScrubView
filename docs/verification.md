@@ -1,6 +1,6 @@
 # Saved-view acceptance replay · 30 November 2026
 
-The Chromium replay submitted 40 labeled English commands to the real command field: 31 applied, five requested clarification, and four were unsupported. It checked the returned status and complete expected view, then waited for both imaging panels to acknowledge the revision. Timings include submission, parsing, persistence (live mode) and painting; they exclude dictation time.
+These measurements are for the synthetic regression case (`?case=demo-001`). The Chromium replay submitted 40 labeled English commands to the real command field: 31 applied, five requested clarification, and four were unsupported. It checked the returned status and complete expected view, then waited for both imaging panels to acknowledge the revision. Timings include submission, parsing, persistence (live mode) and painting; they exclude dictation time.
 
 | Console tested | Expected outcomes | Incorrect writes | Submit-to-render p50 | p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -20,6 +20,9 @@ To reproduce with the published Compose stack running, use the following from `w
 npm ci
 npx playwright install chromium
 SCRUBVIEW_TEST_URL=http://127.0.0.1:8080 npm run test:browser
+SCRUBVIEW_TEST_URL=http://127.0.0.1:8080 node tests/http-entry.mjs
 ```
 
-Use `npm run test:browser -- --dev` without `SCRUBVIEW_TEST_URL` to exercise Vite's default mock console. GitHub Actions runs the live replay against the actual Docker images, migrates PostgreSQL up and down, and verifies the generated fixture.
+The browser replay opens the default kidney case, the direct liver and chest URLs, and the phantom. The HTTP entry check opens the published port using an ordinary HTTP hostname, blocks requests to other origins, waits for the CT and 3D panels, and submits **Show the renal mass**. This catches issues that a secure `localhost` browser context can hide.
+
+Use `npm run test:browser -- --dev` without `SCRUBVIEW_TEST_URL` to exercise Vite's default mock console. GitHub Actions starts the real Docker images without `.env` or provider credentials, migrates PostgreSQL up and down, and verifies the committed imaging assets.

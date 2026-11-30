@@ -2,18 +2,36 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { ImagingCase } from "../fixture";
 import type { Camera, CaseView, Point3 } from "../types";
+import { surfaceAppearance } from "./presentation";
 import { placeMarker, type Bindings, type Viewer } from "./useViewer";
 
 interface Surface { positions: number[]; indices: number[] }
-const colors: Record<string, number> = { alpha: 0xeeab66, beta: 0x89acf2, body: 0x7dcab6 };
+type SurfaceMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhongMaterial>;
+
+const drawable = (mesh: SurfaceMesh) => mesh.visible && mesh.material.opacity > 0;
+
+export function pickSurface(ray: THREE.Raycaster, camera: THREE.PerspectiveCamera, meshes: SurfaceMesh[]) {
+  const cameraPoint = new THREE.Vector3();
+  let best: THREE.Intersection<SurfaceMesh> | undefined;
+  // Intersections arrive nearest first. A denser surface can be picked through
+  // a translucent one; an opaque foreground surface always stops the search.
+  for (const hit of ray.intersectObjects<SurfaceMesh>(meshes.filter(drawable), false)) {
+    const depth = -cameraPoint.copy(hit.point).applyMatrix4(camera.matrixWorldInverse).z;
+    if (depth < camera.near || depth > camera.far) continue;
+    if (!best || hit.object.material.opacity > best.object.material.opacity) best = hit;
+    if (hit.object.material.opacity === 1) break;
+  }
+  return best;
+}
 
 export async function createScene(element: HTMLDivElement, marker: HTMLSpanElement, imaging: ImagingCase,
   bindings: Bindings, lifetime: AbortSignal): Promise<Viewer> {
   const surfaces = await Promise.all(imaging.manifest.meshes.map(async ({ id, url }) => {
+    const appearance = surfaceAppearance(imaging.manifest, id);
     const response = await fetch(imaging.assetUrl(url), { signal: lifetime });
-    if (!response.ok) throw new Error("Could not load the " + id + " surface (HTTP " + response.status + ").");
+    if (!response.ok) throw new Error(`Could not load the ${appearance.label} surface (HTTP ${response.status}).`);
     const data: Surface = await response.json();
-    return { id, data };
+    return { id, data, appearance };
   }));
   lifetime.throwIfAborted();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -24,7 +42,7 @@ export async function createScene(element: HTMLDivElement, marker: HTMLSpanEleme
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 4000);
   camera.position.set(0, 0, 250);
   let controls: OrbitControls;
-  const meshes = surfaces.map(({ id, data }) => {
+  const meshes = surfaces.map(({ id, data, appearance: { color, opacity } }) => {
     const positions = new Float32Array(data.positions.length);
     for (let i = 0; i < positions.length; i += 3) {
       positions.set(imaging.toScene([data.positions[i], data.positions[i + 1], data.positions[i + 2]]), i);
@@ -33,10 +51,9 @@ export async function createScene(element: HTMLDivElement, marker: HTMLSpanEleme
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geometry.setIndex(data.indices);
     geometry.computeVertexNormals();
-    const body = id === "body";
     const material = new THREE.MeshPhongMaterial({
-      color: colors[id] ?? colors.body, shininess: body ? 48 : 32,
-      transparent: body, opacity: body ? 0.22 : 1, depthWrite: !body, side: THREE.DoubleSide,
+      color, opacity, shininess: opacity < 1 ? 48 : 32, visible: opacity > 0,
+      transparent: opacity < 1, depthWrite: opacity === 1, side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = id;
@@ -78,26 +95,26 @@ export async function createScene(element: HTMLDivElement, marker: HTMLSpanEleme
   }
 
   function fitOpeningCamera(): Camera | undefined {
-    const visible = meshes.filter((mesh) => mesh.visible);
+    const visible = meshes.filter(drawable);
     const bounds = new THREE.Box3();
     for (const mesh of visible) bounds.expandByObject(mesh);
     if (bounds.isEmpty()) return;
     const center = bounds.getCenter(new THREE.Vector3());
     const inverseRotation = camera.quaternion.clone().invert();
     const point = new THREE.Vector3();
-    // Fit the projected surface itself. The corners of its bounding box lie
-    // outside the ellipsoid and would leave too much space around the model.
+    // Fit projected surface vertices in millimetres rather than the empty corners of the box.
     const slope = Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV()) / 2) * 0.75;
     let distance = 0;
     for (const mesh of visible) {
       const vertices = mesh.geometry.getAttribute("position");
       for (let i = 0; i < vertices.count; i++) {
         point.fromBufferAttribute(vertices, i).applyMatrix4(mesh.matrixWorld).sub(center).applyQuaternion(inverseRotation);
-        distance = Math.max(distance, point.z + Math.max(Math.abs(point.y), Math.abs(point.x) / camera.aspect) / slope);
+        distance = Math.max(distance, point.z + Math.max(camera.near * 2,
+          Math.abs(point.y) / slope, Math.abs(point.x) / (camera.aspect * slope)));
       }
     }
     const offset = camera.position.clone().sub(controls.target);
-    // The canonical starting pose already frames this case at most aspect ratios.
+    // Avoid an extra revision when the saved opening pose already frames these surfaces.
     if (Math.abs(offset.length() - distance) < distance * 0.03 && controls.target.distanceTo(center) < distance * 0.015) return;
     return { ...pose(), position: offset.setLength(distance).add(center).toArray(), target: center.toArray() };
   }
@@ -154,18 +171,12 @@ export async function createScene(element: HTMLDivElement, marker: HTMLSpanEleme
   controls = bindOrbit();
 
   const ray = new THREE.Raycaster();
-  const cameraPoint = new THREE.Vector3();
   canvas.addEventListener("click", (event) => {
     if (gesturing || moved || !bindings.interactive()) return;
     const rect = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(2 * (event.clientX - rect.left) / rect.width - 1,
       1 - 2 * (event.clientY - rect.top) / rect.height), camera);
-    const hits = ray.intersectObjects(meshes.filter((mesh) => mesh.visible), false).filter(({ point }) => {
-      const depth = -cameraPoint.copy(point).applyMatrix4(camera.matrixWorldInverse).z;
-      return depth >= camera.near && depth <= camera.far;
-    });
-    // The translucent enclosing surface should still allow picking visible targets through it.
-    const hit = hits.find((item) => item.object.name !== "body") ?? hits[0];
+    const hit = pickSurface(ray, camera, meshes);
     if (!hit) return;
     const lps_mm = imaging.toLps(hit.point.toArray() as Point3);
     if (imaging.contains(lps_mm)) bindings.act({ type: "SELECT_POINT", lps_mm });

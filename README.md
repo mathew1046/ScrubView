@@ -1,19 +1,36 @@
 # ScrubView
 
-ScrubView is a voice-first imaging console for a synthetic operating-room simulation. A report entry saves the exact CT slice, window, patient-space marker and 3D camera alongside the dictated note. `idea.md` describes the imaging coordinates, API contract and work split.
-
-The browser displays a 64-slice synthetic CT series in Cornerstone and the corresponding surfaces in Three.js. Both panels share patient-space coordinates. The generated case ships in `web/public/cases/demo-001/`. The browser mock and the FastAPI service implement the same command and report interface.
+ScrubView is a voice-first imaging console for surgical training. It opens a de-identified abdominal CT from The Cancer Imaging Archive with a reconstruction of the kidneys and a renal mass. A saved report entry reopens the same CT slice, window, anatomical marker and 3D camera angle. The CT and models ship with the app; the browser does not fetch patient images from an external service.
 
 ## Run the live console
 
-From the repository root, copy `.env.example` to `.env` and set `POSTGRES_PASSWORD` to a generated hex password (for example, `openssl rand -hex 32`). Run `docker compose up --build --wait` and open http://127.0.0.1:8080/ in your browser. Caddy serves the browser and forwards `/api` to FastAPI on the same origin. PostgreSQL keeps sessions, committed commands and saved references across restarts. See `docs/deployment.md` for HTTPS and volume management.
+From the repository root, with Docker and Docker Compose installed:
 
-1. Dictate **Show target Alpha** with Wispr Flow into the command field, then press Enter.
+```sh
+docker compose up --build
+```
+
+Open http://localhost:8080/ when the stack is ready. `docker-compose.yml` publishes host port **8080** to the web console. No `.env`, database password, OpenAI key or other account is needed. `.env.example` lists optional overrides. PostgreSQL keeps reports across restarts; see `docs/deployment.md` for HTTPS and volume management.
+
+1. Type or dictate **Show the renal mass** into the command field, then press Enter. The CT crosshair and 3D marker identify the same point.
 2. Submit **Rotate right 30 degrees**.
-3. Submit **Add this view to the report with the note Target Alpha reviewed.**
-4. Switch to Beta, change the CT window and refresh. Select **Restore view** in the report: Alpha's original slice, marker, window and camera return.
+3. Submit **Add this view to the report with the note Renal mass reviewed from this angle.**
+4. Submit **Show the right kidney**, change the CT window and refresh. Select **Restore view** in the report: the mass, original slice, window and camera return.
 
-These commands run without an API key. Dictation inserts text; only Enter or **Run command** submits it. **New demo** creates an independent session.
+Wispr Flow can dictate into the field; typing exercises the same commands. Enter or **Run command** submits them. **New demo** starts a fresh report for the active case.
+
+![Renal mass on its CT slice and 3D reconstruction, with the saved view in the report](web/docs/workstation.png)
+
+Image: ScrubView reconstruction of **KiTS-00004**, Heller et al., *Data from C4KC-KiTS*, The Cancer Imaging Archive (CC BY 3.0). https://doi.org/10.7937/TCIA.2019.IX49E8NX
+
+### Other teaching cases
+
+The normal URL always opens the kidney case. For a different demonstration, open a direct URL; no case selector appears in the console. Each case has its own report.
+
+- Liver mass and portal vein: http://localhost:8080/?case=liver
+- Heart and lungs: http://localhost:8080/?case=chest
+
+Dataset citations, licenses, and source identifiers: `docs/clinical-cases.md`.
 
 ## Browser and imaging development
 
@@ -41,7 +58,7 @@ uv run uvicorn app.main:app --reload
 
 API docs: http://127.0.0.1:8000/docs
 
-The API reads the shipped imaging manifest by default. Set `SCRUBVIEW_CASE_DIR` to a directory containing another `manifest.json` to change it. The independent three-plane test case lives in `api/tests/fixtures/demo-001/`.
+The API loads manifests from `web/public/cases/`; `SCRUBVIEW_CASES_DIR` overrides that root. The independent three-plane test case lives in `api/tests/fixtures/demo-001/`.
 
 The parser handles named targets, slice offsets, orbits, window presets, report capture and numbered restore locally. To opt into the server-side Responses API for other phrasing, configure `SCRUBVIEW_MODEL_ENABLED`, `SCRUBVIEW_MODEL` and `OPENAI_API_KEY` as described in `docs/deployment.md`.
 

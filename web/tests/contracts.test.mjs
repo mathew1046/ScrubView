@@ -131,27 +131,34 @@ test("idempotency compares nested JSON by value, keeping array order and exact t
   assert.equal((await api.getSession()).revision, 2);
 });
 
-test("case and asset changes reject fresh commands and actions after replaying exact retries", async () => {
+test("asset drift preserves exact receipts within a case; another case cannot replay or list them", async () => {
   const api = createMockApi(imaging);
   const { session_id } = await api.createSession();
   const capture = request(0, "Save this view");
   const saved = await api.sendCommand(capture);
   const original = await api.getSession();
-  for (const changed of [{ case_id: "other-case" }, { asset_revision: "other-assets" }]) {
-    const next = createMockApi(new ImagingCase({ ...manifest, ...changed }, manifestUrl.href));
-    assert.deepEqual(await next.sendCommand(capture), saved);
-    assert.equal((await next.sendCommand({ ...capture, transcript: "Show Alpha" })).status, "conflict");
-    const fresh = request(1, "Save this view");
-    const rejected = await next.sendCommand(fresh);
-    const manual = await next.sendAction(action(1, { type: "SET_SLICE", sop_instance_uid: imaging.sliceIds[0] }));
-    for (const result of [rejected, manual]) {
-      assert.equal(result.status, "unsupported");
-      assert.equal(result.session_id, session_id);
-      assert.deepEqual(result.view, original.view);
-      assert.equal(result.revision, 1);
-    }
-    assert.deepEqual(await api.sendCommand(fresh), rejected, "the outcome of a fresh rejection is idempotent too");
+  const next = createMockApi(new ImagingCase({ ...manifest, asset_revision: "other-assets" }, manifestUrl.href));
+  assert.deepEqual(await next.sendCommand(capture), saved);
+  assert.equal((await next.sendCommand({ ...capture, transcript: "Show Alpha" })).status, "conflict");
+  const fresh = request(1, "Save this view");
+  const rejected = await next.sendCommand(fresh);
+  const manual = await next.sendAction(action(1, { type: "SET_SLICE", sop_instance_uid: imaging.sliceIds[0] }));
+  for (const result of [rejected, manual]) {
+    assert.equal(result.status, "unsupported");
+    assert.equal(result.session_id, session_id);
+    assert.deepEqual(result.view, original.view);
+    assert.equal(result.revision, 1);
   }
+  assert.deepEqual(await api.sendCommand(fresh), rejected, "the outcome of a fresh rejection is idempotent too");
+
+  const other = createMockApi(new ImagingCase({ ...manifest, case_id: "kidney" }, new URL("../kidney/manifest.json", manifestUrl).href));
+  assert.deepEqual(await other.getReport(), { entries: [] });
+  await assert.rejects(other.getReport(session_id), sessionChanged);
+  await assert.rejects(other.sendCommand(capture, session_id), sessionChanged);
+  const distinct = await other.sendCommand(capture);
+  assert.equal(distinct.status, "applied");
+  assert.notEqual(distinct.session_id, session_id);
+  assert.notEqual(distinct.evidence_id, saved.evidence_id);
   assert.deepEqual(await api.getSession(), original);
   assert.deepEqual((await api.getReport()).entries.map((e) => e.evidence_id), [saved.evidence_id]);
 });

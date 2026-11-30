@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { PHANTOM, caseJson, caseUrl } from "./case-client.mjs";
 
 const wait = { timeout: 35_000 }; // The viewers themselves allow 30s to render the real assets.
 const commands = "**/api/session/commands";
@@ -20,9 +21,9 @@ async function rendered(page, revision, target) {
 
 // Independent server observation; APIRequestContext shares the tabs' cookie jar but bypasses page routes.
 async function session(page) {
-  const response = await page.request.get(new URL("/api/session", page.url()).href);
-  assert.equal(response.status(), 200);
-  return response.json();
+  const current = await caseJson(page, PHANTOM, "/api/session");
+  assert.equal(current.view.case_id, PHANTOM);
+  return current;
 }
 
 async function newDemo(page) {
@@ -135,7 +136,7 @@ async function interruptedCapture(page) {
     attempts.push(body);
     if (attempts.length > 1) return route.fallback();
     try {
-      const response = await route.fetch();
+      const response = await route.fetch({ headers: { ...await route.request().allHeaders(), "x-scrubview-case": PHANTOM } });
       receipt = { status: response.status(), result: await response.json() };
     } finally {
       await route.abort("connectionreset");
@@ -207,15 +208,16 @@ async function unavailableReport(page) {
 }
 
 export async function verifySessionRecovery(context, url) {
+  const phantomUrl = caseUrl(url, PHANTOM);
   const a = await context.newPage();
   let b;
   try {
-    await a.goto(url);
+    await a.goto(phantomUrl);
     assert.equal((await a.locator(".mode").innerText()).trim(), "Live API", "session recovery needs a live console");
     await rendered(a);
     b = await context.newPage();
-    await switchedCookie(a, b, url, false);
-    await switchedCookie(a, b, url, true);
+    await switchedCookie(a, b, phantomUrl, false);
+    await switchedCookie(a, b, phantomUrl, true);
     await interruptedCapture(a);
     await unavailableReport(a);
     console.log("Live session recovery passed: shared-cookie guards, interrupted capture, restore and report retry.");

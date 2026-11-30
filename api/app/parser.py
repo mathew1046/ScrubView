@@ -88,6 +88,10 @@ def normalize(text: str) -> str:
     return " ".join(text.casefold().replace("-", " ").strip().rstrip(".?!").split())
 
 
+def normalize_landmark(text: str) -> str:
+    return normalize(text).removeprefix("the ").removeprefix("target ")
+
+
 _NOTE = re.compile(r"(?<!\S)with\s+(?:the\s+)?note\b", re.IGNORECASE)
 # A colon may touch the note; one separator after the delimiter is syntax.
 # Additional indentation and line breaks belong to the note, just like trailing spaces.
@@ -180,11 +184,27 @@ _MALFORMED_NUMBER = re.compile(r"(?<!\w)[+−-]\s*(?:\d|[a-z])|\b(?:minus|negati
 def _named_landmark(label: str, case: Case) -> str | None:
     # Case.landmark also handles context (and can supply a sole default). A bare
     # pronoun, or a malformed alias such as '-Alpha', is never a named selection.
-    alias = normalize(label).removeprefix("the ").removeprefix("target ")
+    alias = normalize_landmark(label)
     if not alias or alias in _DEICTIC or _STRAY_HYPHEN.search(label):
         return None
     landmark = case.landmark(label, None)
     return landmark.id if landmark is not None else None
+
+
+def landmark_prompt(case: Case, label: str | None = None) -> str:
+    targets = case.manifest.landmarks
+    if not targets:
+        return "This case has no named targets."
+    name = normalize_landmark(label) if label else ""
+    if name and name not in _DEICTIC:
+        # A partial name can narrow a question, never select a landmark. Prefer
+        # display names/IDs (e.g. both kidneys) over incidental words in aliases.
+        def mentions(text: str) -> bool:
+            return f" {name} " in f" {normalize_landmark(text)} "
+
+        targets = (tuple(item for item in targets if mentions(item.label) or mentions(item.id))
+                   or tuple(item for item in targets if any(mentions(alias) for alias in item.aliases)))
+    return " or ".join(item.label for item in targets) + "?" if targets else _TARGET
 
 
 def parse_command(transcript: str, case: Case) -> SpokenAction:
@@ -212,7 +232,7 @@ def parse_command(transcript: str, case: Case) -> SpokenAction:
         if label.removeprefix("the ") in _DEICTIC:
             return ShowLandmark(label="target")
         target = _named_landmark(label, case)
-        return ShowLandmark(label=target) if target is not None else Clarify(message=_TARGET)
+        return ShowLandmark(label=target) if target is not None else Clarify(message=landmark_prompt(case, label))
     if match := _STEP.fullmatch(command):
         count = _number(match[2] or "one", MAX_STEP)
         if count is None:
@@ -232,7 +252,7 @@ def parse_command(transcript: str, case: Case) -> SpokenAction:
     # A broken form of a known instruction belongs to this parser, not the model.
     verb = command.split()[0]
     if verb in {"show", "find", "jump", "select"}:
-        return Clarify(message=_TARGET)
+        return Clarify(message=landmark_prompt(case))
     if _STEP_LEAD.match(command):
         return Unsupported(message=_STEP_RANGE)
     if verb == "rotate":

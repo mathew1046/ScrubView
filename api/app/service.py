@@ -75,12 +75,15 @@ class Sessions:
             row = self._session(db, _digest(key), write=False, expected_session_id=expected_session_id)
             return self._report(db, row.id)
 
-    @staticmethod
-    def _session(db: Session, token_hash: str, *, write: bool, expected_session_id: str | None = None) -> DemoSession:
+    def _session(self, db: Session, token_hash: str, *, write: bool, expected_session_id: str | None = None) -> DemoSession:
+        case_id = self.case.manifest.case_id
         row = db.scalar(
-            select(DemoSession).where(DemoSession.token_hash == token_hash).with_for_update(read=not write)
+            select(DemoSession).where(DemoSession.token_hash == token_hash, DemoSession.case_id == case_id)
+            .with_for_update(read=not write)
         )
-        if row is None:
+        # Check ownership independently of the cookie name before returning a
+        # report, replaying an event, or parsing a command.
+        if row is None or row.view.get("case_id") != case_id:
             raise SessionNotFound
         if expected_session_id is not None and expected_session_id != str(row.id):
             raise SessionChanged
@@ -165,9 +168,7 @@ class Sessions:
             return self._conflict(row, "The view changed. Review the current view and try again.")
 
         view = View.model_validate(row.view)
-        error = ("This session belongs to a different case." if row.case_id != self.case.manifest.case_id
-                 else self.case.view_error(view))
-        if error:
+        if error := self.case.view_error(view):
             message = f"{error} Start a new demo session."
             result = CommandResult(session_id=str(row.id), revision=row.revision, view=view, status="unsupported", message=message)
             if action is None:
