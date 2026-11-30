@@ -15,7 +15,7 @@ ORIGIN = 'https://scrubview.mathewjoseph.xyz'
 
 def run(*args, capture=False):
     result = subprocess.run(args, cwd=REPO, check=True, text=True,
-                            stdout=subprocess.PIPE if capture else None)
+                            stdout=subprocess.PIPE if capture else None, umask=0o022)
     return result.stdout.strip() if capture else ''
 
 def get(path):
