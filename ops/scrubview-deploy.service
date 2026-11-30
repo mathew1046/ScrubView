@@ -1,0 +1,14 @@
+[Unit]
+Description=ScrubView CI-gated production deployment
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ubuntu/scrubview
+ExecStart=/usr/bin/python3 /home/ubuntu/.local/lib/scrubview/deploy.py
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+UMask=0077
+TimeoutStartSec=1800
+StandardOutput=journal
+StandardError=journal

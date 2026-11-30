@@ -1,0 +1,11 @@
+[Unit]
+Description=Check ScrubView main and CI every minute
+
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=60
+AccuracySec=5
+Unit=scrubview-deploy.service
+
+[Install]
+WantedBy=timers.target
