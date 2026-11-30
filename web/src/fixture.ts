@@ -1,5 +1,14 @@
 import type { Camera, CaseView, Marker, Point3 } from "./types";
 
+const caseSlugs = ["kidney", "liver", "chest", "demo-001"] as const;
+export type CaseSlug = typeof caseSlugs[number];
+
+function caseSlug(value: string | undefined): CaseSlug {
+  const slug = caseSlugs.find((item) => item === value);
+  if (!slug) throw new Error("This case URL is not supported.");
+  return slug;
+}
+
 interface Slice {
   sop_instance_uid: string;
   image_position_lps_mm: Point3;
@@ -7,7 +16,9 @@ interface Slice {
 }
 
 export interface Manifest {
-  case_id: string;
+  case_id: CaseSlug;
+  title?: string;
+  source?: { collection: string; case_id: string; url: string; license: string; attribution: string };
   asset_revision: string;
   study_uid: string;
   series_uid: string;
@@ -18,8 +29,8 @@ export interface Manifest {
   columns: number;
   pixel_spacing_mm: [number, number];
   slices: Slice[];
-  landmarks: (Marker & { label: string })[];
-  meshes: { id: string; url: string }[];
+  landmarks: (Marker & { label: string; aliases?: string[] })[];
+  meshes: { id: string; url: string; color?: string; opacity?: number }[];
   window_presets: { id: string; label: string; voi: CaseView["ct_voi"] }[];
 }
 
@@ -108,16 +119,22 @@ export class ImagingCase {
     };
   }
 
-  initialView(): CaseView {
-    // Start the demo inside the phantom and away from a named fiducial.
+  private openingSlice() {
+    const primary = this.manifest.landmarks[0];
+    if (this.manifest.source && primary) return this.nearest(primary.lps_mm).sop_instance_uid;
+    // The phantom starts inside the stack, away from its named fiducials.
     const fiducials = new Set(this.manifest.landmarks.map((p) => this.nearest(p.lps_mm).sop_instance_uid));
     const quarter = Math.floor(this.slices.length / 4);
     const interior = this.sliceIds.slice(quarter, this.sliceIds.length - quarter).filter((id) => !fiducials.has(id));
     const choices = interior.length ? interior : this.sliceIds;
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  initialView(): CaseView {
     return {
       case_id: this.manifest.case_id,
       asset_revision: this.manifest.asset_revision,
-      sop_instance_uid: choices[Math.floor(Math.random() * choices.length)],
+      sop_instance_uid: this.openingSlice(),
       ct_voi: this.manifest.window_presets[0].voi,
       marker: null,
       camera: {
@@ -128,9 +145,14 @@ export class ImagingCase {
   }
 }
 
-export async function loadCase(): Promise<ImagingCase> {
-  const url = new URL(`${import.meta.env.BASE_URL}cases/demo-001/manifest.json`, document.baseURI);
+export async function loadCase(page = new URL(window.location.href)): Promise<ImagingCase> {
+  const values = page.searchParams.getAll("case");
+  if (values.length > 1) throw new Error("This URL specifies more than one case.");
+  const slug = caseSlug(values.length ? values[0] : "kidney");
+  const url = new URL(`${import.meta.env.BASE_URL}cases/${slug}/manifest.json`, page);
   const response = await fetch(url, { cache: "no-cache" });
   if (!response.ok) throw new Error(`Could not open the imaging manifest (HTTP ${response.status}).`);
-  return new ImagingCase(await response.json(), url.href);
+  const manifest: Manifest = await response.json();
+  if (manifest?.case_id !== slug) throw new Error("The imaging manifest does not match the requested case.");
+  return new ImagingCase(manifest, url.href);
 }

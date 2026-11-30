@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { PHANTOM, caseHeaders, caseJson, caseUrl } from "./case-client.mjs";
 
 // Fallback-eligible utterances on the shipped axial phantom. Even the missing
 // reference is a grounded OPEN_REFERENCE proposal; only the reducer rejects it.
@@ -53,7 +54,7 @@ function checkView(actual, before, intent, arg, manifest, saved) {
 }
 
 async function replay(page, url) {
-  await page.goto(url);
+  await page.goto(caseUrl(url, PHANTOM));
   assert.match(await page.locator(".mode").innerText(), /Live API/, "Replay requires the live API console");
   await page.locator('.viewer-grid[aria-busy="false"]').waitFor({ timeout: 35000 });
   // Timestamp in the page: protocol, report-read and assertion overhead are outside the interval.
@@ -70,12 +71,14 @@ async function replay(page, url) {
     });
     observer.observe(grid, { attributes: true, attributeFilter: ["aria-busy"] });
   }, true));
-  const get = async (path) => (await page.request.get(new URL(path, page.url()).href, { failOnStatusCode: true })).json();
-  const manifest = await get("/cases/demo-001/manifest.json");
+  const get = (path) => caseJson(page, PHANTOM, path);
+  const manifest = await get(`cases/${PHANTOM}/manifest.json`);
+  assert.equal(manifest.case_id, PHANTOM);
   const commandUrl = new URL("/api/session/commands", page.url()).href;
   const field = page.getByRole("textbox", { name: "Command text" });
   const times = [], saved = [];
   let before = await get("/api/session");
+  assert.equal(before.view.case_id, PHANTOM);
   assert.deepEqual(before.report.entries, [], "expected a fresh browser session");
   const counts = { applied: 0, clarify: 0, unavailable: 0, unsupported: 0 };
   let checked = 0, incorrectWrites = 0;
@@ -128,5 +131,5 @@ async function replay(page, url) {
 const url = process.argv[2] || process.env.SCRUBVIEW_TEST_URL;
 if (!url) throw new Error("Usage: node web/tests/model-replay.mjs <live-console-url> (or set SCRUBVIEW_TEST_URL)");
 const browser = await chromium.launch({ channel: process.env.SCRUBVIEW_BROWSER_CHANNEL || undefined });
-try { await replay(await browser.newPage({ viewport: { width: 1440, height: 1000 } }), url); }
+try { await replay(await browser.newPage({ viewport: { width: 1440, height: 1000 }, extraHTTPHeaders: caseHeaders(PHANTOM) }), url); }
 finally { await browser.close(); }

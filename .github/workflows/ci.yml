@@ -17,28 +17,36 @@ jobs:
     name: API and live console (Compose)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      COMPOSE_ENV_FILES: .env.example
-      SCRUBVIEW_MODEL_ENABLED: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Generate ephemeral database credentials
+      - name: Start the production stack from clean-checkout defaults
         run: |
-          credential=$(openssl rand -hex 32)
-          echo "::add-mask::$credential"
-          echo "POSTGRES_PASSWORD=$credential" >> "$GITHUB_ENV"
-
-      - name: Validate Compose and start its PostgreSQL service
-        run: |
+          test ! -e .env
+          unset POSTGRES_PASSWORD OPENAI_API_KEY SCRUBVIEW_MODEL_ENABLED
           docker compose config --quiet
-          docker compose up --wait --wait-timeout 90 db
+          docker compose up --build --wait --wait-timeout 180
+          test "$(docker compose port web 80)" = '0.0.0.0:8080'
+          echo 'SCRUBVIEW_TEST_URL=http://127.0.0.1:8080' >> "$GITHUB_ENV"
+
+      - name: Check the public console, case files and bootstrapped API
+        run: |
+          curl -fsS "$SCRUBVIEW_TEST_URL/" | grep -q '<div id="root">'
+          for id in kidney liver chest demo-001; do
+            curl -fsS "$SCRUBVIEW_TEST_URL/cases/$id/manifest.json" | jq -e --arg id "$id" '.case_id == $id' > /dev/null
+          done
+          curl -fsS -X POST -H 'X-ScrubView-Case: kidney' "$SCRUBVIEW_TEST_URL/api/demo-sessions" | jq -e '.view.case_id == "kidney"' > /dev/null
+
+      - name: Prepare the disposable PostgreSQL test database
+        run: |
           docker compose exec -T db createdb -U scrubview scrubview_test
           # Linux runners can reach the Compose bridge without publishing a database port.
           db_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q db)")
-          echo "SCRUBVIEW_TEST_DATABASE_URL=postgresql+psycopg://scrubview:$POSTGRES_PASSWORD@$db_ip:5432/scrubview_test" >> "$GITHUB_ENV"
+          credential=$(docker compose exec -T db sh -ec 'cat "$POSTGRES_PASSWORD_FILE"')
+          echo "::add-mask::$credential"
+          echo "SCRUBVIEW_TEST_DATABASE_URL=postgresql+psycopg://scrubview:$credential@$db_ip:5432/scrubview_test" >> "$GITHUB_ENV"
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -74,24 +82,23 @@ jobs:
           npm ci --no-audit --no-fund
           npm test
 
-      - name: Build and start the production stack
-        run: |
-          # The web Dockerfile runs npm ci and VITE_API_MODE=live npm run build.
-          docker compose up --build --wait --wait-timeout 180
-          web_addr=$(docker compose port web 80)
-          echo "SCRUBVIEW_TEST_URL=http://$web_addr" >> "$GITHUB_ENV"
-
       - name: Install Chromium matched to the locked Playwright version
         working-directory: web
         run: ./node_modules/.bin/playwright install --with-deps --only-shell chromium
 
-      - name: Replay the live console through Caddy
+      - name: Open the default kidney console over non-localhost HTTP
+        working-directory: web
+        run: node tests/http-entry.mjs
+
+      - name: Exercise real cases and replay 40 phantom commands through Caddy
         working-directory: web
         shell: bash
         run: |
           npm run test:browser | tee "$RUNNER_TEMP/browser-replay.log"
           # The same script also supports mock mode; only a live run satisfies this job.
+          grep -q '^Live clinical replay passed:' "$RUNNER_TEMP/browser-replay.log"
           grep -q '^Live browser replay passed:' "$RUNNER_TEMP/browser-replay.log"
+          grep -q '^Live deterministic commands: 40/40 expected outcomes, 0 incorrect writes\.' "$RUNNER_TEMP/browser-replay.log"
 
       - name: Show Compose diagnostics on failure
         if: failure()
@@ -118,7 +125,7 @@ jobs:
           cache: pip
           cache-dependency-path: scripts/requirements-imaging.txt
 
-      - name: Verify the published imaging assets and their reproducibility
+      - name: Verify the phantom geometry and committed clinical assets offline
         run: |
           python -m pip install -r scripts/requirements-imaging.txt 'pytest>=8,<10'
-          python -m pytest -q tests/test_geometry.py
+          python -m pytest -q tests/test_geometry.py tests/test_clinical_cases.py

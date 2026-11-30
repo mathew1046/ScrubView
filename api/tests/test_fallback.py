@@ -232,3 +232,48 @@ def test_same_spoken_alias_across_kinds_is_not_offered_to_provider(manifest, pro
     provider.propose({"type": "SHOW_LANDMARK", "landmark_id": "alpha"})
     assert isinstance(fallback.build_parser()(SHOW, Case(Manifest.model_validate(manifest))), Clarify)
     assert provider.requests == []
+
+
+def test_declared_aliases_ground_only_one_explicit_landmark(manifest, provider):
+    manifest["landmarks"][0].update(id="roi-7", label="Liver mass", aliases=["tumour", "liver tumour", "hepatic mass"])
+    manifest["landmarks"][1].update(id="roi-2", label="Liver")
+    case = Case(Manifest.model_validate(manifest))
+    parse = fallback.build_parser()
+    provider.propose({"type": "SHOW_LANDMARK", "landmark_id": "roi-7"})
+    for name in ("tumour", "hepatic-mass", "liver mass", "liver tumour"):
+        assert parse(f"Please bring the {name} into view", case) == ShowLandmark(label="roi-7")
+    sent = json.loads(provider.requests[-1]["input"])
+    assert sent["landmarks"] == [
+        {"id": "roi-7", "label": "Liver mass", "aliases": ["tumour", "liver tumour", "hepatic mass"]},
+        {"id": "roi-2", "label": "Liver"},
+    ]
+
+    provider.requests.clear()
+    for name in ("tumor", "hepatic", "portal vein", "tumour by the liver",
+                 "liver mass by the liver", "liver by the liver mass"):
+        assert isinstance(parse(f"Please bring the {name} into view", case), Clarify)
+    assert provider.requests == []
+    provider.propose({"type": "SHOW_LANDMARK", "landmark_id": "roi-2"})
+    assert isinstance(parse("Please bring the liver tumour into view", case), Clarify)
+
+
+@pytest.mark.parametrize("overflow", ["size", "count"])
+def test_declared_alias_catalog_is_never_truncated(manifest, provider, overflow):
+    if overflow == "size":
+        manifest["landmarks"][0]["aliases"] = ["x" * 97]
+    else:
+        for i, item in enumerate(manifest["landmarks"]):
+            item["aliases"] = [f"roi-{i}-{j}" for j in range(17)]
+    case = Case(Manifest.model_validate(manifest))
+    parse = fallback.build_parser()
+    assert parse("Show target Alpha", case) == ShowLandmark(label="alpha")
+    assert isinstance(parse(SHOW, case), Unavailable)
+    assert provider.requests == []
+
+
+def test_alias_colliding_with_preset_is_not_offered_to_provider(manifest, provider):
+    manifest["landmarks"][0]["aliases"] = ["High contrast"]
+    manifest["window_presets"][1]["label"] = "High-Contrast"
+    case = Case(Manifest.model_validate(manifest))
+    assert isinstance(fallback.build_parser()("Please bring high contrast into view", case), Clarify)
+    assert provider.requests == []

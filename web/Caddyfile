@@ -12,12 +12,19 @@
 		reverse_proxy api:8000
 	}
 
-	@files path /assets /assets/* /cases /cases/*
+	@files path /assets /assets/* /cases/kidney/* /cases/liver/* /cases/chest/* /cases/demo-001/*
 	handle @files {
 		header /cases/*/manifest.json Cache-Control no-cache
+		@caseAsset path_regexp ^/cases/[^/]+/assets/[a-f0-9]{64}/
+		header @caseAsset Cache-Control "public, max-age=31536000, immutable"
 		@dicom path *.dcm
 		header @dicom Content-Type application/dicom
 		file_server
+	}
+
+	@unknownCase path /cases /cases/*
+	handle @unknownCase {
+		respond 404
 	}
 
 	handle {

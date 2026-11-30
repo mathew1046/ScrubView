@@ -1,0 +1,951 @@
+{
+  "case_id": "chest",
+  "title": "Chest CT: lungs and heart",
+  "source": {
+    "collection": "LCTSC",
+    "case_id": "LCTSC-Train-S1-001",
+    "url": "https://www.cancerimagingarchive.net/collection/lctsc/",
+    "license": "CC BY 3.0",
+    "attribution": "Yang, J., Sharp, G., Veeraraghavan, H., Van Elmpt, W., Dekker, A., Lustberg, T., & Gooding, M. (2017). Data from Lung CT Segmentation Challenge (LCTSC) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2017.3R3FVZ08\nCC BY 3.0: https://creativecommons.org/licenses/by/3.0/\nScrubView derived a downsampled teaching CT, surfaces and landmarks from the published CT and contours."
+  },
+  "study_uid": "2.25.199280269855975370122953774438161081257",
+  "frame_of_reference_uid": "2.25.321536014498084018836271653249363130842",
+  "image_orientation_patient": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+  ],
+  "pixel_spacing_mm": [
+    1.953125,
+    1.953125
+  ],
+  "rows": 256,
+  "columns": 256,
+  "slices": [
+    {
+      "sop_instance_uid": "2.25.300812903886773528923155042893517159172",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -655.0
+      ],
+      "url": "./assets/2976040bda7529aac8ffedae657cc223deeb6acd522b10a26c0e12b87e886aba/slices/0001.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.292261421460446017190375655398323743777",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -649.0
+      ],
+      "url": "./assets/3fbecc4a7bdae9d971c850bc9bf62a128aabd63bd309c7db80a92cfb0e12d2a5/slices/0003.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.140172039436259604341727975843436023789",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -646.0
+      ],
+      "url": "./assets/de735b149b9dd19dd23bf8c2848f1977658a8a25483cc108fe69650d43cfaeb0/slices/0004.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.258260024375742228906355877100410604030",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -640.0
+      ],
+      "url": "./assets/e0b26238a490773a5b3e878919e560f6280d39b3560378a2a5efe00440b16738/slices/0006.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.229876180358236522659904681412160512833",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -637.0
+      ],
+      "url": "./assets/e2a6dc1c2962d32229d1c50d09891e26e95853f46d5882048e0075e259f9c167/slices/0007.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.1715173832339280881616968279330329308",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -631.0
+      ],
+      "url": "./assets/fcf954d22f027c3a2ba11f506f1ac2d5fc2ade3b407c2fc01dac73a44bf0fed9/slices/0009.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.143016679937421133025081825368722220922",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -628.0
+      ],
+      "url": "./assets/64bf5c179fc29abcc6443c982a657ebb420dd9efb7edf01e3f59e39b692e865b/slices/0010.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.142223131550897636593948064723535193700",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -622.0
+      ],
+      "url": "./assets/6cc194aabc6e1901b1262f3c223b461ad45bffe53f1c10169027be7eba6f3a94/slices/0012.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.305267552541335341739560506499770460813",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -619.0
+      ],
+      "url": "./assets/8cfc65e2a1323a5edafb37cde2dc7bbd0223d807d8614e144c3c743081691fe7/slices/0013.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.305480566112750156508970088596618611582",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -613.0
+      ],
+      "url": "./assets/e5adce2f46b460a0f55d688ba6631802807f6d1dd62c0ea25101ee2e3c6c1fd3/slices/0015.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.46207087341710489201632720580122307325",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -610.0
+      ],
+      "url": "./assets/4c2f1da1c395a4d09aee36055fee5db5fab055aa47edf0ef0e2c6dd529df2ec0/slices/0016.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.245554400903180188302045641253957827740",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -604.0
+      ],
+      "url": "./assets/e03dd83d8de87c68d8f0fc42d1424707bdd81bfd23c95b0811a2c02f7a3eff36/slices/0018.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.26852088502685316059613566020785473016",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -601.0
+      ],
+      "url": "./assets/0c4c8be8f025d56ae46f93db8837f9d2b095a052fa72a5e47f2faf0cfa84abc7/slices/0019.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.3686739419907347792727595802606498673",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -595.0
+      ],
+      "url": "./assets/897b7be273361b4f07ef1c9ffdaf34270f80f7cab3956533317f0ac9c0597887/slices/0021.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.283090307030272340003093416404599614982",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -592.0
+      ],
+      "url": "./assets/c426682419340acb318a99ba8b6e3e5b55e28e5198a8caee5955353fdef8ef75/slices/0022.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.114053001083553995660931655070068161917",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -586.0
+      ],
+      "url": "./assets/9a04e8cbaee1a196d51d267efbae34c082a79ba39adb65e83d5a0f67dfb01ef3/slices/0024.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.138800155201490677848176200279768192351",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -583.0
+      ],
+      "url": "./assets/390c52482e7816a72471b62c3931af5e6f7f6bb34357e7ad2e32eeb58ffc3474/slices/0025.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.216554425987828551104680446636207374129",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -577.0
+      ],
+      "url": "./assets/d3be9e2b20afc469a0f244fd77a2e5f5d6b93cfbfca954b7d44584284b27557c/slices/0027.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.58955864567209065630428728755996561589",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -574.0
+      ],
+      "url": "./assets/0f55f3462207eb2a70bb0ee3d196f04c4677f0766b0c9aa3a523ebdcd789857e/slices/0028.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.210584582896881558842607624518509075365",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -568.0
+      ],
+      "url": "./assets/6ce37679a7f827d570e14f998d4f9f72a46d96141f5533d99b639be923048df6/slices/0030.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.9294179366147167836076140859400339300",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -565.0
+      ],
+      "url": "./assets/1ea2798d1d0bb817724d90ab06a6704927c2b3c86b4508cbcb10f80b12130e1d/slices/0031.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.125304507843557249940967821081097135501",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -559.0
+      ],
+      "url": "./assets/da578c245c48a04e8208f910a64a6bdc80f057c46215c46158330225e00070e4/slices/0033.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.237126133636206474334524708594602044345",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -556.0
+      ],
+      "url": "./assets/b454e3e33460c4bc1e5a2a1ee0c77abe401c9669663bccc267169564bd0a09e2/slices/0034.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.333549297917873980049115923520543105643",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -550.0
+      ],
+      "url": "./assets/190ed02af8191e4c28fa55a55979252c9a1fb8b1ef9da2b4084c99d2feea762a/slices/0036.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.95569956337001887130016142597823588267",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -547.0
+      ],
+      "url": "./assets/b578b874c5fdadfe674ec9c1c9705aca47b2f0b5f6b80d792a3169e79e57475e/slices/0037.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.96321913041160148918526421590339912715",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -541.0
+      ],
+      "url": "./assets/af4e5230150f2c1750cbc8b083dc37afe39e52445dd093ff2683018051a6625b/slices/0039.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.275380801855253267665577507591293616042",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -538.0
+      ],
+      "url": "./assets/dbd62425125a4e4aa299dd66bdf1776a67d28d047fdf1701cf96627730a19843/slices/0040.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.76383965590659777715966843776144914599",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -532.0
+      ],
+      "url": "./assets/f02623201e11be5623550dc338c8515c51a34084636630b25a320085f3a930c3/slices/0042.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.157145717126634520007923725519892396331",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -529.0
+      ],
+      "url": "./assets/b555a390c78b82bc4916e2e00904387015a72a6ad59daa3cfdab28c01e0ccf00/slices/0043.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.76794072194679402245607086827048878827",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -523.0
+      ],
+      "url": "./assets/0a4680a3231668bc12e0b51a39b4c2e586b3c7d009d49c2888361aa4c48db91d/slices/0045.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.199381543896971603106238420044582891940",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -520.0
+      ],
+      "url": "./assets/113327fea1d2b27b611ce19eade072927c4d0e62a9d799907b81af4fb864e1e4/slices/0046.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.85372813722518436373575949081775679351",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -514.0
+      ],
+      "url": "./assets/53c656c8a67a764c2d317931cf2cb1d908dfdb6ca85a51c7f79ffcd9f31aa3a7/slices/0048.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.192673534124684642449722425511826044943",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -511.0
+      ],
+      "url": "./assets/4b580137a9cc79cb4d171802cc791612b9b2d7600d970786c5241f71c6bb668d/slices/0049.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.325719739934328049610538102030440031877",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -505.0
+      ],
+      "url": "./assets/0cb1b6bfe68ea57791ab7a2a67adeadd37c05c20b607837789b06db94f7186c8/slices/0051.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.212537673318156944111122512566203015441",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -502.0
+      ],
+      "url": "./assets/6559457942c8145787381698dcabda6899297b91194c11a8c2fd4e851da30e2f/slices/0052.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.320943325371849725884659796528541564863",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -496.0
+      ],
+      "url": "./assets/99f7ec486d5a121c914f25a4ca618c31403b18883ad832ba0f0acd04fc62c597/slices/0054.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.247256180626115608724984242091778242089",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -493.0
+      ],
+      "url": "./assets/a488ddce6c313be1db1572d89dc325e3a58e481cc9f422155068106b7dac9162/slices/0055.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.194791312068385824427568866544952707793",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -487.0
+      ],
+      "url": "./assets/902e9aea76cc6761e7791aa34250c275c57c485b693f0e15be0fc05df243f1c3/slices/0057.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.209898962953221906575637391559548692803",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -484.0
+      ],
+      "url": "./assets/ccb71a0bf13cc1e6c3216338e1e97c19217674666314ca95d5a2eea9b8102910/slices/0058.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.63663537609493247703087227590673556871",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -478.0
+      ],
+      "url": "./assets/09755193b59d923ca9d5638bc593178910412746a7336b4cafbd3bd3c808f5f8/slices/0060.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.179085605981461323802317034227080499631",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -475.0
+      ],
+      "url": "./assets/2fbcb7ad1381d624312268caf791ebfe1b3c5eebd7ac7c0bb95ece949203027f/slices/0061.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.12105556248520562748500967184305464288",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -469.0
+      ],
+      "url": "./assets/14fd28af1e0d539f51f77be68a05d59044072b0597667d80265395a0a41db46b/slices/0063.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.191210061192028844060002351873021483566",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -466.0
+      ],
+      "url": "./assets/2e328d4aa771c24231c905e61e9f6dc41b30642ba2cb5168cf7306470cb6ba43/slices/0064.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.252269900376000496899923018194691174941",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -460.0
+      ],
+      "url": "./assets/08bb48fc9489580941353bada8d6b4c03ad4aff30f18ed98fadd9aa1a6c9c974/slices/0066.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.174212355456447888778792318465983769305",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -457.0
+      ],
+      "url": "./assets/c5c035aeda0a61dfca8858815b761e2c48590c2add7add03c8b8d36582abced8/slices/0067.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.23555051496025333278819318239760454128",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -451.0
+      ],
+      "url": "./assets/a5e1183b5d2e40b1cb25328a50397ef9459119b65be1f737896f32d7efb8ff86/slices/0069.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.47092115663131767780097997758689770376",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -448.0
+      ],
+      "url": "./assets/5d12d6fce7a1dedaef64407c5276644bd5cdd56477f5b3ee2b16115f82526a20/slices/0070.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.280979840696945300297147996294489636572",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -442.0
+      ],
+      "url": "./assets/ce1565655db2a07bd1c9cd010de3d15230856c52b14e068c44f7bb7bcd05c6fb/slices/0072.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.92171666603473102584016787524878387930",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -436.0
+      ],
+      "url": "./assets/1f0fda447b2e37087933e5b5f1e9ff618e8d38d5e0d7f0933cf22d70640cb586/slices/0074.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.90707033523057034017214582368263978296",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -433.0
+      ],
+      "url": "./assets/7b2124fd51e16364f7d25dd37d410c5c66c995e3e401c21b028d48edf0fd0d78/slices/0075.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.232652116493503204744299577429126381471",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -427.0
+      ],
+      "url": "./assets/0c41b38ba808e69f0a08cd5ea1c8b7be46bbefefd3fba9f7be6d384fc30f677e/slices/0077.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.24469099489907116599457765555032907561",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -424.0
+      ],
+      "url": "./assets/3050fc644afbf49d5f66bb1eaa2d48d8882b30ae607b5b430192ddbb58f5bda2/slices/0078.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.80853179159569461023453113177528853461",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -418.0
+      ],
+      "url": "./assets/3745b6dfb457c8a640f7cf3e2eea66ec0acdd8308e178e58c9732aafd491ff24/slices/0080.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.30111076449083959413168990112847872810",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -415.0
+      ],
+      "url": "./assets/6da2d1687cb74ebad7ac0d0e567134993caba67f2b90e3812017d0f28f5abcfe/slices/0081.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.49205971709015404968125521807677361177",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -409.0
+      ],
+      "url": "./assets/9f44a1dbac44bd18443a8197233dedacc2a569cf5f706a0af5cba9b86d29308b/slices/0083.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.263470869796922514588061213343626187874",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -406.0
+      ],
+      "url": "./assets/54eb9e37ce1b8c253f612b2767d36dac72f9e1cea41dad0e48c25cdee29511b5/slices/0084.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.303193392184163056286012452784318896898",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -400.0
+      ],
+      "url": "./assets/1f1734be2b095497305211512ade6f5e3dde22e155a739b29abd703ea9c187c3/slices/0086.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.152166514156485142497068710652968987348",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -397.0
+      ],
+      "url": "./assets/6f738101b53c09254a2105674105607f9f7a1b897c45ec6c2c75879fa4b11eba/slices/0087.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.142865176823226775183003305032726670924",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -391.0
+      ],
+      "url": "./assets/a6205f60c11411f305453aa3e3e5eaab29f1150eb95811800af6b0e117f0eca9/slices/0089.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.44290595459762096006040258335907264477",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -388.0
+      ],
+      "url": "./assets/64ec0b23938c2ba773df604ca22446576e5b4090e92dda392aa02d53a9b92887/slices/0090.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.216527032466869404155210858363773371742",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -382.0
+      ],
+      "url": "./assets/6feb39cc9ec526a395d579d2369f00b646cc6b2d6490a4df85a5d5012fe6f841/slices/0092.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.202422205014476677967440013996875156918",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -379.0
+      ],
+      "url": "./assets/9af48e99e70ce66a0739bb2648e4fe06da5eff0f3bf6bfa46b8599c9da60c950/slices/0093.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.1511855076858686155941118952709430195",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -373.0
+      ],
+      "url": "./assets/9c01855ffdba3d740c9a9ce633839d8999ab47bf0b9bab0e4f7bd786b620790f/slices/0095.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.72591950476209869816482029275541506423",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -370.0
+      ],
+      "url": "./assets/d0b794e75c4f243fdfca99f75a2b45504852544ed3fbffde9fbe1b91c3bc5425/slices/0096.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.151165188342264720075240999414857270369",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -364.0
+      ],
+      "url": "./assets/0f42ff7c4171506377117a1bf6671ae98746d2c58eaee72086f9a7f5a02fda9d/slices/0098.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.221535567024889387762337078592638799339",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -361.0
+      ],
+      "url": "./assets/232940d94a34b02c3d165efecbd26f8f9531cff4ecac05635226f956b0604eee/slices/0099.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.161004595467598241796248065950454581505",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -355.0
+      ],
+      "url": "./assets/63a0bb9378d3b6887c9fc2044dfe67fa2c937522659f79bca05f44ffe44f718a/slices/0101.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.232365404471041723253232754991864776810",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -352.0
+      ],
+      "url": "./assets/dc5fcc1d4c5b33a367255869dd190add7d3cad1d26a11f71dedded781f82bf19/slices/0102.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.113402509728902613111690373627749948240",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -346.0
+      ],
+      "url": "./assets/ddd5ddb69eb9887facc0017917d557bd7f894b512d6dddd24fabc52a1bb65ef4/slices/0104.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.62330768264930894497820989653975309252",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -343.0
+      ],
+      "url": "./assets/d5730878f5f1b6903d5049b4a5d15758930782a9777fd251e2b471459dee9e31/slices/0105.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.43662607011292832447668817260623517757",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -337.0
+      ],
+      "url": "./assets/ed8a10fe6470cbaaece530b5ce0c365029d2765eadc39edcf5500b97c1e87b72/slices/0107.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.114951373039242667397889209092197376773",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -334.0
+      ],
+      "url": "./assets/a1167a9d6131e2a7bf1b0ef805720fe274dca005c72f1c3edc5c65d9672351b3/slices/0108.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.249008724562767707692237280873995408798",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -328.0
+      ],
+      "url": "./assets/5e2019d6a6138bdc032e4948d07bc1a4adf28523906d62e45e05cfabdc45b94b/slices/0110.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.109610078011692988256111699098186875685",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -325.0
+      ],
+      "url": "./assets/4924cbc728f2ec41eb71c18eaa0942584bc4ec923286ed81aa84ca742d7c666c/slices/0111.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.126704450841884938911073810241858667184",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -319.0
+      ],
+      "url": "./assets/267d7dca84e5ea055a303d255a207f381e3e400f4af7913ce842cf7fd91747de/slices/0113.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.31253210372390176194062967267235114914",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -316.0
+      ],
+      "url": "./assets/8edda320a956d724a57211216d370526650f8aa28dcb332c740200083f674a54/slices/0114.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.51056108845271001362381888226044531765",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -310.0
+      ],
+      "url": "./assets/4c9046b26e99fa64a6b6a10af6420fd4baa68c1c678e561fe569ba8d2ca5eb61/slices/0116.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.224082117318396167401266535644079893472",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -307.0
+      ],
+      "url": "./assets/c40afc019f0558a691a417f173965e5321d69e8bbae4830ca0a4d8437615941b/slices/0117.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.1132826466854916687229529395435339546",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -301.0
+      ],
+      "url": "./assets/88c41f43a3de42d32a787c7208a06619863ae5928d2857a594f7cce11a3c9569/slices/0119.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.138228293513210690162790004530829571276",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -298.0
+      ],
+      "url": "./assets/24e9e4147193b8ff23d14d8d4271c23f1d5d5f45300a4dde01a999ed9130b309/slices/0120.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.132440727214187881747606535219672267833",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -292.0
+      ],
+      "url": "./assets/512c8de3170c969e8e5a744dbd522a672ab0994ad1c83cf8d8f08765ae7986e2/slices/0122.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.150888135215369416440864868433631495435",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -289.0
+      ],
+      "url": "./assets/b22d57278333b8fa9e854e0a90efacf0b57f717f17dfbf000cc78589d0bfa00d/slices/0123.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.316786223386843329276687735405889543112",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -283.0
+      ],
+      "url": "./assets/7c58c86f18b44ae94bb54c4d41699c4d6d05f62cc76606c8f30846a456ab5d79/slices/0125.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.10152601028306814179799811464593809120",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -280.0
+      ],
+      "url": "./assets/7bf5153a67b04eac51fa0b81e1807ea7b142ab0c1d7c65713a1248690578907a/slices/0126.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.110064522373459154399365492707936161101",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -274.0
+      ],
+      "url": "./assets/97ca1c59b1202fb25d084ffaf07344bb16508d7ce62dd50f9e90afa2ca3486d8/slices/0128.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.50578215876323244425245753312626160129",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -271.0
+      ],
+      "url": "./assets/9c23704819d2ec59f6f62dc1c7f4c5660c354d6662e47842ce25991d66d1d411/slices/0129.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.146099679049346670785789835942043450344",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -265.0
+      ],
+      "url": "./assets/df0a69f343ccae30d49af8c339e200ee37ee8714d51fe1bda0488acda3a71d72/slices/0131.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.187574629660942030934078464394237150616",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -262.0
+      ],
+      "url": "./assets/dbcfa3895d2d6e5d485ae498a5eb160e603fc4ef71b2b3caaba9876ee19169b6/slices/0132.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.58166465494719199033538154354251952896",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -256.0
+      ],
+      "url": "./assets/575ba9132aedc6b06c5f3b605e0f5d6d1cdcb25260bc873fc76ad5dd78bd4b67/slices/0134.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.165060036427358374161284141758969655285",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -253.0
+      ],
+      "url": "./assets/3dbdc44def3522b7e83ff0af8714e36f9fae5993f3420ec3bf442ecee4a19766/slices/0135.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.232034072977991988010892200672310741238",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -247.0
+      ],
+      "url": "./assets/b14af1c8480e3edadd9f848c46da4d47977f86e350d9e6db47b95c7839d7a2c2/slices/0137.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.326759153144693728567144509497627543728",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -244.0
+      ],
+      "url": "./assets/d8f988a44866bc5b1820d88ea7162ef755f1a1ae25fdb5ce7603d90bb74b0b53/slices/0138.dcm"
+    },
+    {
+      "sop_instance_uid": "2.25.36192995040557849944831117651182939709",
+      "image_position_lps_mm": [
+        -249.51171875,
+        -440.51171875,
+        -238.0
+      ],
+      "url": "./assets/141561f73a00d0f7b69534b5d38c5c9b5545e66578e90a8f5c5a1946dac8ee3b/slices/0140.dcm"
+    }
+  ],
+  "meshes": [
+    {
+      "id": "heart",
+      "url": "./assets/e3ed445079183b14a1d6feaccdf7cec577d506e0ed5bb1b7b4b740c2b07289ea/meshes/heart.json",
+      "opacity": 1.0,
+      "color": "#e58c82"
+    },
+    {
+      "id": "left-lung",
+      "url": "./assets/b50b95284c75836156b249cf8cc463ccdd81214941247f72887f2e2d005e40eb/meshes/left-lung.json",
+      "opacity": 1.0,
+      "color": "#75c9b7"
+    },
+    {
+      "id": "right-lung",
+      "url": "./assets/d7496965dc0c12744907e9807b8b8140546d545e279c5e598a840d50f10b0373/meshes/right-lung.json",
+      "opacity": 1.0,
+      "color": "#88afe2"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "heart",
+      "label": "Heart",
+      "lps_mm": [
+        55.17578125,
+        -256.91796875,
+        -505.0
+      ],
+      "aliases": [
+        "cardiac"
+      ]
+    },
+    {
+      "id": "left-lung",
+      "label": "Left lung",
+      "lps_mm": [
+        96.19140625,
+        -178.79296875,
+        -406.0
+      ]
+    },
+    {
+      "id": "right-lung",
+      "label": "Right lung",
+      "lps_mm": [
+        -46.38671875,
+        -180.74609375,
+        -400.0
+      ]
+    }
+  ],
+  "window_presets": [
+    {
+      "id": "soft-tissue",
+      "label": "Soft tissue",
+      "voi": {
+        "lower": -160,
+        "upper": 240
+      }
+    },
+    {
+      "id": "wide",
+      "label": "Wide",
+      "voi": {
+        "lower": -1024,
+        "upper": 1024
+      }
+    },
+    {
+      "id": "lung",
+      "label": "Lung",
+      "voi": {
+        "lower": -1350,
+        "upper": 150
+      }
+    }
+  ],
+  "scene_origin_lps_mm": [
+    17.578125,
+    -204.1835935,
+    -448.0
+  ],
+  "series_uid": "2.25.59511727846118457591611143737614229418",
+  "asset_revision": "sha256:1c8692c8878bc1d690293ab1602a80515a99c27fec0627e0e5ea2af03ce4068f"
+}

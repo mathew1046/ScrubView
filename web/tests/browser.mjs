@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { createServer, preview } from "vite";
+import { PHANTOM, caseHeaders, caseJson, caseUrl, sessionReader } from "./case-client.mjs";
+import { verifyClinicalCases } from "./clinical-cases.mjs";
 import { checkCommands } from "./commands.mjs";
 import { verifyViewerRegressions } from "./viewer-regressions.mjs";
 import { verifySessionRecovery } from "./session-recovery.mjs";
@@ -40,7 +42,7 @@ export async function verifyConsole(context, url) {
     }, true);
   });
   try {
-    await page.goto(url);
+    await page.goto(caseUrl(url, PHANTOM));
     await page.waitForFunction(() => window.ctPaintedForTest, undefined, { timeout: 35000 });
     await field.fill("Add this view to the report");
     await field.press("Enter");
@@ -50,10 +52,13 @@ export async function verifyConsole(context, url) {
   await wait();
   await page.unroute(bodyUrl);
   const live = (await page.locator(".mode").innerText()).includes("Live");
-  const state = () => page.evaluate((liveMode) => liveMode
-    ? fetch("/api/session").then((r) => r.json())
-    : JSON.parse(sessionStorage.getItem("scrubview-starter-v1")).session, live);
-  const manifest = await page.evaluate(() => fetch("cases/demo-001/manifest.json").then((r) => r.json()));
+  if (live) {
+    const jar = await context.cookies(new URL("/api/session", url).href);
+    assert.ok(jar.find((cookie) => cookie.name === "scrubview_session")?.value, "phantom uses the legacy unsuffixed cookie");
+  }
+  const state = await sessionReader(page, PHANTOM, live);
+  const manifest = await caseJson(page, PHANTOM, `cases/${PHANTOM}/manifest.json`);
+  assert.equal(manifest.case_id, PHANTOM);
   const note = "Alpha reviewed, from this angle!";
   async function submit(command) {
     const rev = (await state()).revision;
@@ -174,7 +179,7 @@ export async function verifyConsole(context, url) {
       // Replay the actual browser request after navigating away. A lost response
       // must not create a second reference or roll the live view back to Alpha.
       const beforeRetry = await state();
-      const headers = { "X-ScrubView-Session": beforeRetry.session_id };
+      const headers = { ...caseHeaders(PHANTOM), "X-ScrubView-Session": beforeRetry.session_id };
       const retry = await page.request.post(capture.url(), { headers, data: capture.request().postDataJSON() });
       assert.equal(retry.status(), 200);
       assert.deepEqual(await retry.json(), await capture.json());
@@ -266,8 +271,15 @@ export async function verifyConsole(context, url) {
     await page.getByRole("button", { name: "Beta", exact: true }).click();
     await wait(rev + 1);
     await submit("Use the wide window");
-    const previewCache = `scrubview:${live ? "live" : "mock"}:report-previews:v1`;
-    await page.evaluate((key) => sessionStorage.removeItem(key), previewCache);
+    const cleared = await page.evaluate((id) => {
+      for (const key of Object.keys(sessionStorage)) {
+        let cache;
+        try { cache = JSON.parse(sessionStorage.getItem(key)); } catch { continue; }
+        if (cache?.sessionId === id && cache.previews) { sessionStorage.removeItem(key); return true; }
+      }
+      return false;
+    }, (await state()).session_id);
+    assert.ok(cleared, "cleared the active phantom report preview cache");
     await page.reload();
     await wait();
     assert.equal(await card.locator(".reference-note").innerText(), "Keep this angle for review.");
@@ -283,8 +295,8 @@ export async function verifyConsole(context, url) {
     await page.getByRole("button", { name: "New demo" }).click();
     await wait(1);
     const fitted = (await state()).view.camera;
-    const projected = await page.evaluate(async ({ camera, url }) => {
-      const { positions } = await (await fetch(url)).json();
+    const projected = await page.evaluate(async ({ camera, url, headers }) => {
+      const { positions } = await (await fetch(url, { headers })).json();
       const surface = document.querySelector(".mesh-viewport .render-surface");
       const aspect = surface.clientWidth / surface.clientHeight;
       const slope = Math.tan(camera.fov_deg * Math.PI / 360) / camera.zoom;
@@ -296,7 +308,8 @@ export async function verifyConsole(context, url) {
         extent = Math.max(extent, Math.abs(x), Math.abs(y));
       }
       return extent;
-    }, { camera: fitted, url: "cases/demo-001/" + manifest.meshes.find((m) => m.id === "body").url });
+    }, { camera: fitted, url: `cases/${PHANTOM}/` + manifest.meshes.find((m) => m.id === "body").url,
+      headers: caseHeaders(PHANTOM) });
     assert.ok(Math.abs(projected - 0.75) < 0.01, `fresh mesh fills ${projected} of the limiting dimension`);
     await narrow.evaluate((node) => node.remove());
     await page.evaluate(() => new Promise(requestAnimationFrame));
@@ -326,7 +339,7 @@ export async function verifyConsole(context, url) {
   } finally { await page.close(); }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const suppliedUrl = process.env.SCRUBVIEW_TEST_URL;
   const development = process.argv.includes("--dev");
   const options = { host: "127.0.0.1", port: 0, open: false };
@@ -338,14 +351,18 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     try {
       const browserOptions = { viewport: { width: 1440, height: 1000 } };
       const url = suppliedUrl || server.resolvedUrls.local[0];
-      const context = await browser.newContext(browserOptions);
+      const clinical = await browser.newContext({ ...browserOptions, serviceWorkers: "block" });
+      await verifyClinicalCases(clinical, url);
+      await clinical.close();
+      const phantomOptions = { ...browserOptions, extraHTTPHeaders: caseHeaders(PHANTOM) };
+      const context = await browser.newContext(phantomOptions);
       const live = await verifyConsole(context, url);
       await context.close();
-      const viewers = await browser.newContext({ ...browserOptions, hasTouch: true });
+      const viewers = await browser.newContext({ ...phantomOptions, hasTouch: true });
       await verifyViewerRegressions(viewers, url);
       await viewers.close();
       if (live) {
-        const recovery = await browser.newContext(browserOptions);
+        const recovery = await browser.newContext(phantomOptions);
         await verifySessionRecovery(recovery, url);
         await recovery.close();
       }

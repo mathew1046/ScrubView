@@ -1,5 +1,5 @@
 import { createMockApi } from "./mock";
-import type { ImagingCase } from "./fixture";
+import type { CaseSlug, ImagingCase } from "./fixture";
 import type {
   ActionRequest,
   CommandRequest,
@@ -17,8 +17,10 @@ export function sessionChanged(error: unknown) {
   return error instanceof SessionMissingError || error instanceof SessionReplacedError;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api${path}`, { cache: "no-store", signal: AbortSignal.timeout(15000), ...init });
+async function request<T>(slug: CaseSlug, path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  headers.set("X-ScrubView-Case", slug);
+  const response = await fetch(`/api${path}`, { cache: "no-store", signal: AbortSignal.timeout(15000), ...init, headers });
   if (response.status === 404) throw new SessionMissingError("This demo session is no longer available.");
   if (response.status === 412) throw new SessionReplacedError("This browser switched demo sessions.");
   if (!response.ok && !(response.status === 409 && init?.body)) {
@@ -34,12 +36,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-function createLiveApi(): ScrubViewApi {
+function createLiveApi(slug: CaseSlug): ScrubViewApi {
   let lastSession: string | undefined;
 
   async function readSession(path: string, init?: RequestInit) {
-    const { session_id, revision, view } = await request<Session>(path, init);
+    const { session_id, revision, view } = await request<Session>(slug, path, init);
     if (!session_id) throw new Error("The API did not identify the demo session.");
+    if (view?.case_id !== slug) throw new Error("The API returned a session for a different case.");
     lastSession = session_id;
     return { session_id, revision, view };
   }
@@ -50,11 +53,12 @@ function createLiveApi(): ScrubViewApi {
   }
 
   async function post(path: string, body: ActionRequest | CommandRequest, id = lastSession) {
-    const result = await request<MutationResult>(path, {
+    const result = await request<MutationResult>(slug, path, {
       method: "POST", headers: { ...sessionHeaders(id), "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     if (!result.session_id) throw new Error("The API did not identify the command's session.");
     if (result.session_id !== id) throw new SessionReplacedError("This browser switched demo sessions.");
+    if (result.view?.case_id !== slug) throw new Error("The API returned a receipt for a different case.");
     return result;
   }
 
@@ -63,9 +67,9 @@ function createLiveApi(): ScrubViewApi {
     getSession: () => readSession("/session"),
     sendCommand: (body, id) => post("/session/commands", body, id),
     sendAction: (body, id) => post("/session/view-actions", body, id),
-    getReport: (id) => request<{ entries: ReportEntry[] }>("/session/report", { headers: sessionHeaders(id) }),
+    getReport: (id) => request<{ entries: ReportEntry[] }>(slug, "/session/report", { headers: sessionHeaders(id) }),
   };
 }
 
 export const apiMode = import.meta.env.VITE_API_MODE === "live" ? "live" : "mock";
-export const createApi = (imaging: ImagingCase) => apiMode === "live" ? createLiveApi() : createMockApi(imaging);
+export const createApi = (imaging: ImagingCase) => apiMode === "live" ? createLiveApi(imaging.manifest.case_id) : createMockApi(imaging);

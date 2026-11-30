@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
+import { PHANTOM, mockSessionKey } from "./case-client.mjs";
 
 // Label each utterance independently of the parser. Compare the entire resulting
 // view so an otherwise-correct rotation cannot silently move a slice or a point.
@@ -27,13 +28,15 @@ const corpus = [
 ];
 
 export async function checkCommands(page, live, state, manifest) {
+  assert.equal(manifest.case_id, PHANTOM, "the labelled 40-command corpus measures the phantom");
   await page.getByRole("button", { name: "New demo" }).click();
   await page.waitForFunction(() => document.querySelector('.viewer-grid[aria-busy="false"]') &&
     document.querySelector(".case-context div:last-child dd").textContent === "0");
   const field = page.getByRole("textbox", { name: "Command text" });
   const refs = [], times = [];
-  const submitted = new Set(live ? [] : await page.evaluate(() =>
-    Object.keys(JSON.parse(sessionStorage.getItem("scrubview-starter-v1")).requests)));
+  const storeKey = !live && await mockSessionKey(page, PHANTOM);
+  const submitted = new Set(live ? [] : await page.evaluate((key) =>
+    Object.keys(JSON.parse(sessionStorage.getItem(key)).requests), storeKey));
   for (const [transcript, intent, arg] of corpus) {
     const before = await state();
     let expected = structuredClone(before.view);
@@ -77,11 +80,11 @@ export async function checkCommands(page, live, state, manifest) {
       id = result.request().postDataJSON().command_id;
       response = await result.json();
     } else {
-      const fresh = await page.waitForFunction((previous) => {
-        const requests = JSON.parse(sessionStorage.getItem("scrubview-starter-v1")).requests;
+      const fresh = await page.waitForFunction(({ previous, storeKey }) => {
+        const requests = JSON.parse(sessionStorage.getItem(storeKey)).requests;
         const key = Object.keys(requests).find((k) => !previous.includes(k));
         return key && [key, requests[key].output];
-      }, [...submitted]);
+      }, { previous: [...submitted], storeKey });
       [id, response] = await fresh.jsonValue();
       await fresh.dispose();
     }

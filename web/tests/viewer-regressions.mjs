@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { PHANTOM, caseHeaders, caseJson, caseUrl, sessionReader } from "./case-client.mjs";
 
 const save = "Add this view to the report";
 
@@ -219,8 +220,8 @@ async function wrongSop({ page, state, manifest, field, run }) {
   const before = await state();
   const current = manifest.slices.find((slice) => slice.sop_instance_uid === before.view.sop_instance_uid);
   assert.ok(current, "the displayed SOP belongs to this manifest");
-  const base = new URL("cases/demo-001/manifest.json", page.url());
-  const other = await page.request.get(new URL(current.url, base).href);
+  const base = new URL(`cases/${PHANTOM}/manifest.json`, page.url());
+  const other = await page.request.get(new URL(current.url, base).href, { headers: caseHeaders(PHANTOM) });
   assert.equal(other.status(), 200);
   await page.route("**/*.dcm", (route) => route.fulfill({ response: other }));
   await field.fill(save);
@@ -243,23 +244,17 @@ async function wrongSop({ page, state, manifest, field, run }) {
 
 async function runCheck(check, page, url) {
   if (check === sameSop) await page.addInitScript(installPaintProbe);
-  await page.goto(url);
+  await page.goto(caseUrl(url, PHANTOM));
   await rendered(page);
   const mode = await page.locator(".mode").innerText();
-  const json = (path) => page.evaluate(async (path) => {
-    const response = await fetch(path, { cache: "no-store" });
-    if (!response.ok) throw new Error(`${path} returned HTTP ${response.status}`);
-    return response.json();
-  }, path);
-  const state = mode.includes("Live") ? () => json("/api/session") :
-    () => page.evaluate(() => JSON.parse(sessionStorage.getItem("scrubview-starter-v1")).session);
+  const state = await sessionReader(page, PHANTOM, mode.includes("Live"));
   const change = async (action) => {
     const { revision } = await state();
     await action();
     await rendered(page, revision + 1);
     return state();
   };
-  await check({ page, state, change, manifest: await json("cases/demo-001/manifest.json"),
+  await check({ page, state, change, manifest: await caseJson(page, PHANTOM, `cases/${PHANTOM}/manifest.json`),
     cdp: check === twoTouch || check === dprPick ? await page.context().newCDPSession(page) : undefined,
     field: page.getByRole("textbox", { name: "Command text" }), run: page.locator(".command-form button[type=submit]"),
   });
@@ -293,7 +288,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const browser = await chromium.launch({ channel: process.env.SCRUBVIEW_BROWSER_CHANNEL || undefined });
     try {
-      const context = await browser.newContext({ hasTouch: true, viewport: { width: 1440, height: 1000 } });
+      const context = await browser.newContext({ hasTouch: true, viewport: { width: 1440, height: 1000 },
+        extraHTTPHeaders: caseHeaders(PHANTOM) });
       await verifyViewerRegressions(context, url || server.resolvedUrls.local[0]);
     } finally { await browser.close(); }
   } finally { await server?.close(); }

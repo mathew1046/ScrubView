@@ -1,0 +1,121 @@
+x-cases-mount: &cases-mount
+  type: bind
+  source: ${SCRUBVIEW_CASES_DIR:-./web/public/cases}
+  target: /srv/cases
+  read_only: true
+  bind:
+    create_host_path: false
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: scrubview
+      POSTGRES_USER: scrubview
+      # Optional seed when upgrading an existing pgdata volume.
+      POSTGRES_PASSWORD:
+      POSTGRES_PASSWORD_FILE: /run/scrubview-db/password
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        file="$$POSTGRES_PASSWORD_FILE"
+        if [ ! -s "$$file" ]; then
+          if [ -n "$${POSTGRES_PASSWORD:-}" ]; then
+            password="$$POSTGRES_PASSWORD"
+          elif [ -s "$$PGDATA/PG_VERSION" ]; then
+            echo 'Existing database: set POSTGRES_PASSWORD to its current password to seed db_credentials.' >&2
+            exit 1
+          else
+            password=$$(od -An -N32 -tx1 /dev/urandom | tr -d '[:space:]')
+            test "$${#password}" -eq 64
+          fi
+          # Publish atomically. The API runs as gid 65534 and mounts this volume read-only.
+          printf '%s' "$$password" > "$$file.tmp"
+          chgrp 65534 "$$file.tmp"
+          chmod 0440 "$$file.tmp"
+          mv "$$file.tmp" "$$file"
+        fi
+        unset POSTGRES_PASSWORD password
+        exec docker-entrypoint.sh postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - db_credentials:/run/scrubview-db
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "scrubview", "-d", "scrubview"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    environment:
+      PGHOST: db
+      PGDATABASE: scrubview
+      PGUSER: scrubview
+      PGPASSWORD_FILE: /run/scrubview-db/password
+      SCRUBVIEW_DATABASE_URL:
+      SCRUBVIEW_CASES_DIR: /srv/cases
+      SCRUBVIEW_COOKIE_SECURE: ${SCRUBVIEW_COOKIE_SECURE:-false}
+      SCRUBVIEW_MODEL_ENABLED: ${SCRUBVIEW_MODEL_ENABLED:-false}
+      SCRUBVIEW_MODEL:
+      OPENAI_API_KEY:
+    volumes:
+      - *cases-mount
+      - db_credentials:/run/scrubview-db:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # A cookie-free session read validates the default case without creating a database row.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import json
+          from http.client import HTTPConnection
+          connection = HTTPConnection('127.0.0.1', 8000, timeout=2)
+          connection.request('GET', '/api/session')
+          response = connection.getresponse()
+          assert response.status == 404 and json.load(response)['detail'] == 'Start a demo session first.'
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-:80}
+    ports:
+      - "${SCRUBVIEW_HTTP_BIND:-0.0.0.0:8080}:80"
+      - "${SCRUBVIEW_HTTPS_BIND:-127.0.0.1:8443}:443"
+    volumes:
+      - *cases-mount
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # Works with either an HTTP site or a public TLS hostname, without external DNS.
+      test:
+        - CMD-SHELL
+        - >-
+          test -s /srv/index.html || exit 1;
+          for id in kidney liver chest demo-001; do test -s "/srv/cases/$$id/manifest.json" || exit 1; done;
+          wget -q -O /dev/null http://127.0.0.1:2019/config/apps/http/servers
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  db_credentials:
+  caddy_data:
+  caddy_config:

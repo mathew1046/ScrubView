@@ -2,6 +2,7 @@ import { Enums, RenderingEngine, cache, eventTarget, init, type Types } from "@c
 import { init as initDicomLoader } from "@cornerstonejs/dicom-image-loader";
 import { metaData } from "@cornerstonejs/metadata";
 import type { ImagingCase } from "../fixture";
+import { randomId } from "../randomId";
 import type { CaseView, Point3 } from "../types";
 import { placeMarker, type Bindings, type Viewer } from "./useViewer";
 
@@ -23,7 +24,7 @@ export async function createStack(element: HTMLDivElement, marker: HTMLSpanEleme
   await initialize();
   lifetime.throwIfAborted();
   const id = "axial";
-  const engine = new RenderingEngine("ct-" + crypto.randomUUID());
+  const engine = new RenderingEngine("ct-" + randomId());
   engine.enableElement({ viewportId: id, element, type: Enums.ViewportType.STACK });
   const viewport = engine.getViewport(id) as Types.IStackViewport;
   const imageIds = imaging.slices.map((slice) => "wadouri:" + imaging.assetUrl(slice.url));

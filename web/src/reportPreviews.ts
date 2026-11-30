@@ -12,9 +12,13 @@ export interface ReportPreview {
   thumbnail?: string;
 }
 
-const storageKey = `scrubview:${apiMode}:report-previews:v1`;
 type Previews = Record<string, ReportPreview>;
-interface Cache { sessionId: string; previews: Previews }
+interface Cache { caseId: string; sessionId: string; previews: Previews }
+
+function storageKey(caseId: string) {
+  const legacy = `scrubview:${apiMode}:report-previews:v1`;
+  return caseId === "demo-001" ? legacy : `${legacy}:${caseId}`;
+}
 
 // Evidence IDs identify immutable entries within the owning session.
 export function previewKey(evidenceId: string, view: CaseView) {
@@ -50,28 +54,32 @@ export function ctThumbnail(frame: HTMLDivElement | null): string | undefined {
   }
 }
 
-function readCache(): Cache | undefined {
+function readCache(sessionId: string, caseId: string): Cache {
   try {
-    const cache = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
-    if (typeof cache?.sessionId === "string" && cache.previews && typeof cache.previews === "object") return cache;
+    const cache = JSON.parse(sessionStorage.getItem(storageKey(caseId)) ?? "null");
+    if (cache?.sessionId === sessionId && (cache.caseId === caseId || (caseId === "demo-001" && !cache.caseId)) &&
+        cache.previews && typeof cache.previews === "object" && !Array.isArray(cache.previews)) {
+      return { caseId, sessionId, previews: cache.previews };
+    }
   } catch {
     // The report is still usable without cached previews.
   }
+  return { caseId, sessionId, previews: {} };
 }
 
 export function useReportPreviews(sessionId?: string) {
-  const [cache, setCache] = useState(readCache);
+  const [cache, setCache] = useState<Cache>();
   useEffect(() => {
+    if (!cache) return; // Wait for the server to identify the active case and session.
     try {
-      if (cache) sessionStorage.setItem(storageKey, JSON.stringify(cache));
-      else sessionStorage.removeItem(storageKey);
+      sessionStorage.setItem(storageKey(cache.caseId), JSON.stringify(cache));
     } catch {
       // Report entries and their restorable views are owned by the API.
     }
   }, [cache]);
 
-  const selectSession = useCallback((id: string) => {
-    setCache((previous) => previous?.sessionId === id ? previous : { sessionId: id, previews: {} });
+  const selectSession = useCallback((id: string, caseId: string) => {
+    setCache((previous) => previous?.sessionId === id && previous.caseId === caseId ? previous : readCache(id, caseId));
   }, []);
   const clearPreviews = useCallback(() => setCache(undefined), []);
   const remember = useCallback((evidenceId: string, session: Session, imaging: ImagingCase, thumbnail?: string) => {
@@ -87,12 +95,12 @@ export function useReportPreviews(sessionId?: string) {
       window: imaging.windowPreset(view.ct_voi)?.label ?? `${view.ct_voi.lower} to ${view.ct_voi.upper} HU`,
     };
     setCache((cache) => {
-      if (cache?.sessionId !== session.session_id) return cache;
+      if (cache?.sessionId !== session.session_id || cache.caseId !== view.case_id) return cache;
       const previous = cache.previews;
       const next = new Map(Object.entries(previous));
       next.delete(key);
       next.set(key, { ...facts, thumbnail: previous[key]?.thumbnail ?? thumbnail });
-      return { sessionId: cache.sessionId, previews: Object.fromEntries([...next].slice(-32)) };
+      return { ...cache, previews: Object.fromEntries([...next].slice(-32)) };
     });
   }, []);
 

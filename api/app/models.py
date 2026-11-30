@@ -35,11 +35,14 @@ class Landmark(ImmutableModel):
     id: str
     label: str
     lps_mm: Point
+    aliases: tuple[Identifier, ...] = Field(default=(), max_length=32)
 
 
 class MeshInfo(ImmutableModel):
     id: str
     url: str
+    color: str | None = Field(default=None, pattern=r"^#[\da-fA-F]{6}$")
+    opacity: FiniteFloat | None = Field(default=None, ge=0, le=1, strict=True)
 
 
 class WindowPreset(ImmutableModel):
@@ -48,8 +51,18 @@ class WindowPreset(ImmutableModel):
     voi: WindowRange
 
 
+class CaseSource(ImmutableModel):
+    collection: str
+    case_id: str
+    url: str
+    license: str
+    attribution: str
+
+
 class Manifest(ImmutableModel):
     case_id: str
+    title: str | None = None
+    source: CaseSource | None = None
     asset_revision: str
     study_uid: str
     series_uid: str
